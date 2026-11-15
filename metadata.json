@@ -1,0 +1,6 @@
+{
+  "name": "Laundry Terpadu",
+  "description": "Aplikasi layanan antar-jemput laundry terpadu untuk pelanggan, kurir driver, mitra laundry, dan admin operasional.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b6e8a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Laundry Terpadu</title>
+<style>
+:root{--b:#0b6e8a;--b2:#e3f3f7;--ok:#1a8f4a;--ok2:#e4f5ea;--warn:#b27700;--warn2:#fff3d6;--bad:#c0392b;--bad2:#fde8e6;--ink:#17252a;--mut:#5c6f76;--bg:#f3f7f8;--line:#d5e2e6;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+body.lebar #app{max-width:1100px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:var(--b);color:#fff;position:sticky;top:0;z-index:5}
+.top small{display:block;opacity:.85;font-size:13px}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}
+.wrap{padding:16px}
+h2{font-size:22px;margin:4px 0 8px}h3{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}
+.hint{background:var(--b2);border-radius:var(--r);padding:10px 12px;color:#0a5568;font-size:16px}
+.mut{color:var(--mut);font-size:15px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:var(--r);background:var(--b);color:#fff;font-size:18px;font-weight:600;padding:12px 16px;margin:10px 0;cursor:pointer;text-align:center;text-decoration:none}
+.btn.big{min-height:76px;font-size:22px}
+.btn.sec{background:#fff;color:var(--b);border:2px solid var(--b)}
+.btn.bad{background:var(--bad)}.btn.ok{background:var(--ok)}
+.btn.sm{display:inline-block;width:auto;min-height:42px;font-size:16px;padding:8px 14px;margin:4px 6px 4px 0}
+.btn[disabled]{opacity:.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:600;background:var(--b2);color:#0a5568;white-space:nowrap}
+.badge.ok{background:var(--ok2);color:var(--ok)}.badge.warn{background:var(--warn2);color:var(--warn)}.badge.bad{background:var(--bad2);color:var(--bad)}.badge.mut{background:#eceff1;color:#546e7a}
+label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:16px}
+input,select,textarea{width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink)}
+textarea{min-height:84px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b)}
+.opsi{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:14px;margin:8px 0;font:inherit;cursor:pointer}
+.opsi b{display:block;font-size:18px}.opsi span{color:var(--mut);font-size:15px}
+.opsi.sel{border-color:var(--b);background:var(--b2)}
+.chips label{display:inline-flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:999px;padding:8px 14px;margin:4px 6px 4px 0;background:#fff;font-size:16px}
+.chips input{width:auto}
+.steps{display:flex;gap:4px;margin:6px 0 12px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--b)}
+.stepper{margin:10px 0}.stepper div{display:flex;gap:10px;align-items:center;padding:5px 0;color:var(--mut)}
+.stepper div:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.stepper div.done{color:var(--ink)}.stepper div.done:before{background:var(--ok);border-color:var(--ok)}
+.stepper div.now{color:var(--b);font-weight:700}.stepper div.now:before{background:var(--b);border-color:var(--b);box-shadow:0 0 0 4px var(--b2)}
+.kode{text-align:center;background:var(--warn2);border:2px dashed var(--warn);border-radius:var(--r);padding:12px;margin:12px 0}
+.kode strong{display:block;font-size:44px;letter-spacing:8px}
+.box{border-radius:var(--r);padding:12px;margin:12px 0}.box.warn{background:var(--warn2)}.box.bad{background:var(--bad2)}.box.ok{background:var(--ok2)}
+.tabs{display:flex;gap:6px;overflow:auto;padding:10px 16px 0}
+.tabs button{flex:none;border:0;background:#dfeaed;color:var(--ink);padding:10px 14px;border-radius:12px 12px 0 0;font:inherit;font-weight:600}
+.tabs button.on{background:#fff;color:var(--b)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mesin{border:0;border-radius:var(--r);padding:16px 8px;font:inherit;font-size:19px;font-weight:700;color:#fff;cursor:pointer}
+.mesin small{display:block;font-weight:500;font-size:14px}
+.mesin.kosong{background:var(--ok)}.mesin.jalan{background:#d49a00}.mesin.rusak{background:var(--bad)}
+.foto{display:block;border:2px dashed var(--line);border-radius:var(--r);padding:14px;text-align:center;color:var(--mut);cursor:pointer;margin:8px 0}
+.foto img{max-width:100%;max-height:200px;border-radius:10px;margin-top:8px}.foto.ada{border-color:var(--ok);color:var(--ok)}
+.peta{height:230px;border-radius:var(--r);background:#dfeaed;margin:10px 0;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(10,30,36,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+#load{position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:30;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--b)}
+#load[hidden]{display:none}
+#toast{position:fixed;left:12px;right:12px;bottom:18px;z-index:40;background:var(--ink);color:#fff;border-radius:12px;padding:14px;text-align:center;display:none;max-width:520px;margin:0 auto}
+#toast.bad{background:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+a{color:var(--b)}
+@media(min-width:900px){body.lebar .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="load" hidden>Sebentar ya...</div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ============ dasar ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const num = v => { const n = Number(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; };
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k){ try { localStorage.removeItem(k); } catch (e) {} }
+};
+const S = {
+  api: store.get('api') || '', mapsKey: store.get('mapskey') || '', token: store.get('token') || '',
+  user: JSON.parse(store.get('user') || 'null'), mudah: store.get('mudah') !== '0',
+  view: 'home', tab: '', step: 1, data: {}, form: {}, modal: null, info: {}, layanan: [], detail: null, busy: 0, sukses: null
+};
+const LBL = {'Dipesan':'Pesanan diterima','Kurir ditugaskan':'Kurir ditugaskan','Dijemput':'Cucian dijemput','Menunggu persetujuan':'Menunggu persetujuan','Menuju mitra':'Menuju laundry','Sedang dicuci':'Sedang dicuci','Siap diambil':'Siap diambil','Diantar':'Diantar ke pelanggan','Selesai':'Selesai','Bermasalah':'Ada masalah','Dibatalkan':'Dibatalkan'};
+const LANGKAH = ['Dipesan','Kurir ditugaskan','Dijemput','Menuju mitra','Sedang dicuci','Siap diambil','Diantar','Selesai'];
+const warna = s => ({'Selesai':'ok','Dibatalkan':'mut','Bermasalah':'bad','Menunggu persetujuan':'warn'}[s] || '');
+const badge = s => '<span class="badge ' + warna(s) + '">' + esc(LBL[s] || s) + '</span>';
+const peta = (lat, lng) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(lat + ',' + lng);
+const petaLihat = (lat, lng) => 'https://www.google.com/maps?q=' + encodeURIComponent(lat + ',' + lng);
+
+function load(d){ S.busy += d; $('#load').hidden = S.busy <= 0; }
+let tt;
+function toast(m, bad){ const t = $('#toast'); t.textContent = m; t.className = bad ? 'bad' : ''; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => { t.style.display = 'none'; }, 3800); }
+
+async function api(aksi, data, senyap){
+  if (!S.api) throw new Error('Alamat server belum diisi');
+  if (!senyap) load(1);
+  try {
+    let j;
+    try {
+      const r = await fetch(S.api, { method: 'POST', body: JSON.stringify({ aksi: aksi, data: data || {}, token: S.token }) });
+      j = await r.json();
+    } catch (e) { throw new Error('Tidak bisa terhubung ke server. Periksa internet atau alamat server.'); }
+    if (!j.ok) { if (j.kode === 'SESI') keluarLokal(); throw new Error(j.error || 'Gagal'); }
+    return j.data;
+  } finally { if (!senyap) load(-1); }
+}
+async function jalan(fn){ try { await fn(); } catch (e) { toast(e.message || String(e), true); } }
+function kompres(file, maks, q){
+  maks = maks || 1100; q = q || 0.72;
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const s = Math.min(1, maks / Math.max(im.width, im.height));
+        const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      im.onerror = rej; im.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+
+/* ============ komponen ============ */
+function hdr(){
+  return '<header class="top"><div><b>Laundry Terpadu</b><small>' + esc(S.user.nama) + ' · ' + esc(S.user.peran) + '</small></div><button class="ghost" data-act="keluar">Keluar</button></header>';
+}
+function hint(t){ return S.mudah ? '<p class="hint">' + t + '</p>' : ''; }
+function stepper(status){
+  const i = LANGKAH.indexOf(status === 'Menunggu persetujuan' ? 'Dijemput' : status);
+  return '<div class="stepper">' + LANGKAH.map((s, k) => '<div class="' + (k < i ? 'done' : k === i ? 'now' : '') + '">' + esc(LBL[s]) + '</div>').join('') + '</div>';
+}
+function fieldHtml(f){
+  const v = S.form[f.k] == null ? '' : S.form[f.k];
+  const lab = f.l ? '<label class="f">' + esc(f.l) + (f.r ? ' *' : '') + '</label>' : '';
+  if (f.t === 'foto') return lab + '<label class="foto' + (v ? ' ada' : '') + '"><input type="file" accept="image/*" capture="environment" data-foto="' + f.k + '" hidden><span>📷 Ambil foto</span><br><img ' + (v ? 'src="' + v + '"' : 'hidden') + ' alt=""></label>';
+  if (f.t === 'area') return lab + '<textarea data-bind="' + f.k + '" placeholder="' + esc(f.ph || '') + '">' + esc(v) + '</textarea>';
+  if (f.t === 'select') return lab + '<select data-bind="' + f.k + '">' + f.o.map(o => '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+  return lab + '<input data-bind="' + f.k + '" type="' + (f.t || 'text') + '" ' + (f.t === 'number' ? 'inputmode="decimal" step="any" ' : '') + (f.t === 'tel' ? 'inputmode="tel" ' : '') + 'value="' + esc(v) + '" placeholder="' + esc(f.ph || '') + '">';
+}
+function openForm(judul, fields, aksi, extra, pasca, info){
+  S.form = {};
+  fields.forEach(f => { if (f.d !== undefined) S.form[f.k] = f.d; });
+  S.modal = { type: 'form', judul: judul, fields: fields, aksi: aksi, extra: extra || {}, pasca: pasca, info: info || '' };
+  render();
+}
+function vModal(){
+  const m = S.modal;
+  let body = '';
+  if (m.type === 'form') {
+    body = '<h3>' + esc(m.judul) + '</h3>' + (m.info ? '<p class="mut">' + m.info + '</p>' : '') + m.fields.map(fieldHtml).join('') +
+      '<button class="btn" data-act="kirimForm">Kirim</button>';
+  } else if (m.type === 'html') {
+    body = m.html;
+  } else if (m.type === 'mesin') {
+    body = '<h3>Mesin ' + esc(m.nomor) + '</h3><p class="mut">Pilih keadaan mesin sekarang</p>' +
+      '<button class="btn ok" data-act="mesinSet" data-id="' + m.id + '" data-st="kosong">Kosong, siap dipakai</button>' +
+      '<p><b>Sedang jalan, selesai dalam:</b></p>' +
+      [10, 20, 30, 45].map(x => '<button class="btn sm sec" data-act="mesinSet" data-id="' + m.id + '" data-st="jalan" data-menit="' + x + '">' + x + ' menit</button>').join('') +
+      '<p><b>Rusak, kira-kira baik lagi:</b></p>' +
+      [['hari ini', 'Hari ini'], ['besok', 'Besok'], ['belum tahu', 'Belum tahu']].map(x => '<button class="btn sm bad" data-act="mesinSet" data-id="' + m.id + '" data-st="rusak" data-est="' + x[0] + '">' + x[1] + '</button>').join('');
+  } else if (m.type === 'pdetail') {
+    body = vAdminDetail();
+  }
+  return '<div class="ov"><div class="sheet">' + body + '<button class="btn sec" data-act="tutup">Tutup</button></div></div>';
+}
+
+/* ============ layar umum ============ */
+function vSetup(){
+  return '<div class="wrap"><h2>Sambungkan aplikasi</h2><p class="mut">Tempel alamat server (URL aplikasi web Apps Script yang berakhiran /exec). Pengelola aplikasi akan memberikannya.</p>' +
+    fieldHtml({ k: 'api', l: 'Alamat server', ph: 'https://script.google.com/macros/s/.../exec' }) +
+    fieldHtml({ k: 'mapskey', l: 'Kunci Google Maps (opsional)', ph: 'Untuk peta pilih lokasi' }) +
+    '<button class="btn" data-act="simpanServer">Simpan</button></div>';
+}
+function vLogin(){
+  const daftar = S.form._daftar;
+  return '<div class="wrap"><h2>' + (daftar ? 'Daftar sebagai pelanggan' : 'Masuk') + '</h2>' +
+    hint('Masukkan nomor HP Anda dan kode angka rahasia. Tidak perlu email.') +
+    (daftar ? fieldHtml({ k: 'nama', l: 'Nama Anda', ph: 'Contoh: Bu Sari' }) : '') +
+    fieldHtml({ k: 'telepon', l: 'Nomor HP', t: 'tel', ph: '0812...' }) +
+    fieldHtml({ k: 'kode_akses', l: daftar ? 'Buat kode rahasia (4 sampai 6 angka)' : 'Kode rahasia', t: 'password', ph: '••••' }) +
+    '<button class="btn" data-act="' + (daftar ? 'daftar' : 'masuk') + '">' + (daftar ? 'Daftar' : 'Masuk') + '</button>' +
+    '<button class="btn sec" data-act="gantiMode">' + (daftar ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar') + '</button>' +
+    '<p class="mut"><a href="#" data-act="ubahServer">Ubah alamat server</a></p></div>';
+}
+
+/* ============ PELANGGAN ============ */
+function namaLay(id){ const l = (S.layanan || []).filter(x => String(x.id_layanan) === String(id))[0]; return l ? l.nama : id; }
+function vPel(){
+  if (S.view === 'wiz') return hdr() + vWiz();
+  if (S.view === 'detail') return hdr() + vPelDetail();
+  if (S.view === 'sukses') return hdr() + vSukses();
+  const ps = S.data.pesanan || [];
+  const aktif = ps.filter(p => ['Selesai', 'Dibatalkan'].indexOf(p.status) < 0);
+  const lalu = ps.filter(p => ['Selesai', 'Dibatalkan'].indexOf(p.status) >= 0);
+  const kartu = p => '<div class="card"><div class="row"><b>' + esc(p.id_pesanan) + ' · ' + esc(namaLay(p.layanan)) + '</b>' + badge(p.status) + '</div><p class="mut">' + esc(p.alamat_teks) + '</p><button class="btn sm sec" data-act="detail" data-id="' + esc(p.id_pesanan) + '">Lihat</button></div>';
+  return hdr() + '<div class="wrap">' +
+    '<button class="btn big" data-act="wiz">🧺 Jemput Cucian Saya</button>' +
+    hint('Tekan tombol besar di atas. Kami tanya satu per satu, Anda tinggal menjawab. Kurir akan datang ke rumah.') +
+    '<h3>Cucian Anda yang sedang berjalan</h3>' + (aktif.length ? aktif.map(kartu).join('') : '<p class="mut">Belum ada.</p>') +
+    (lalu.length ? '<h3>Riwayat</h3>' + lalu.map(kartu).join('') : '') +
+    '<button class="btn sec" data-act="bantu">📞 Bantu saya (hubungi admin)</button>' +
+    '<p class="mut"><label><input type="checkbox" style="width:auto" data-bind="_mudah" data-re="1" ' + (S.mudah ? 'checked' : '') + '> Tampilkan petunjuk ramah pemula</label></p></div>';
+}
+const UKURAN = [['kecil', 'Tas kecil', 3, 'sekitar 3 kg, baju beberapa hari'], ['sedang', 'Tas sedang', 5, 'sekitar 5 kg, baju seminggu untuk 1 orang'], ['besar', 'Tas besar', 8, 'sekitar 8 kg, baju seminggu untuk keluarga kecil']];
+const CATATAN = ['Pisahkan baju putih', 'Ada noda', 'Jangan disetrika', 'Jangan pakai pewangi'];
+function layPilih(){ return (S.layanan || []).filter(x => String(x.id_layanan) === String(S.form.id_layanan))[0]; }
+function slots(){
+  const out = [], n = new Date(), pad = x => String(x).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  for (let day = 0; day < 2; day++) {
+    const d = new Date(n.getTime() + day * 864e5);
+    for (let h = 8; h <= 18; h++) {
+      if (day === 0 && h <= n.getHours()) continue;
+      out.push([ymd(d) + ' ' + pad(h) + ':00-' + pad(h + 1) + ':00', (day ? 'Besok' : 'Hari ini') + ', jam ' + pad(h) + '.00 - ' + pad(h + 1) + '.00']);
+    }
+  }
+  return out;
+}
+function vWiz(){
+  const st = S.step, f = S.form, lay = layPilih();
+  const prog = '<div class="steps">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= st ? 'on' : '') + '"></i>').join('') + '</div>';
+  let b = '';
+  if (st === 1) {
+    b = '<h2>Cucian mau dijemput di mana?</h2>' + hint('Tekan tombol hijau. Lokasi Anda terisi sendiri, tidak perlu mengetik panjang.') +
+      '<button class="btn ok" data-act="gps">📍 Saya ada di sini sekarang</button>' +
+      (f.lat ? '<p class="mut">Lokasi tersimpan. <a target="_blank" rel="noopener" href="' + petaLihat(f.lat, f.lng) + '">Lihat di Google Maps</a></p>' : '') +
+      (S.mapsKey ? '<div id="peta" class="peta">Memuat peta...</div><p class="mut">Geser pin jika lokasinya kurang pas.</p>' : '') +
+      fieldHtml({ k: 'alamat_teks', l: 'Alamat', t: 'area', ph: 'Nama jalan, nomor rumah' }) +
+      fieldHtml({ k: 'patokan', l: 'Patokan (supaya kurir mudah menemukan)', ph: 'Contoh: pagar hijau, lantai 2' });
+  } else if (st === 2) {
+    b = '<h2>Mau dicuci seperti apa?</h2>' + hint('Pilih salah satu. Kalau bingung, pilih "Cuci kiloan".') +
+      (S.layanan || []).map(l => '<button class="opsi ' + (String(f.id_layanan) === String(l.id_layanan) ? 'sel' : '') + '" data-act="pilih" data-k="id_layanan" data-v="' + esc(l.id_layanan) + '"><b>' + esc(l.nama) + '</b><span>' + rp(l.harga) + ' per ' + esc(l.satuan) + '</span></button>').join('');
+  } else if (st === 3) {
+    if (lay && lay.satuan === 'potong') {
+      b = '<h2>Berapa potong?</h2>' + fieldHtml({ k: 'jumlah_potong', l: 'Jumlah potong', t: 'number', ph: 'Contoh: 5' });
+    } else {
+      b = '<h2>Kira-kira sebanyak apa cucian Anda?</h2>' + hint('Tidak perlu menimbang. Pilih ukuran tas yang paling mirip. Kurir akan menimbang dan memberi tahu harga pastinya.') +
+        UKURAN.map(u => '<button class="opsi ' + (f.ukuran_perkiraan === u[0] ? 'sel' : '') + '" data-act="ukuran" data-v="' + u[0] + '" data-kg="' + u[2] + '"><b>' + u[1] + '</b><span>' + u[3] + '</span></button>').join('') +
+        fieldHtml({ k: 'berat_perkiraan_kg', l: 'Atau ketik perkiraan berat (kg)', t: 'number', ph: 'Contoh: 4' });
+    }
+  } else if (st === 4) {
+    b = '<h2>Ada foto atau catatan?</h2>' + hint('Boleh dilewati. Foto membantu bila ada baju yang perlu perhatian khusus.') +
+      fieldHtml({ k: 'foto_base64', l: 'Foto cucian (boleh dilewati)', t: 'foto' }) +
+      '<label class="f">Pesan khusus</label><div class="chips">' + CATATAN.map((c, i) => '<label><input type="checkbox" data-bind="cat' + i + '" ' + (f['cat' + i] ? 'checked' : '') + '> ' + esc(c) + '</label>').join('') + '</div>' +
+      fieldHtml({ k: 'catatan_teks', t: 'area', ph: 'Catatan lain (boleh kosong)' });
+  } else {
+    const kg = lay && lay.satuan === 'potong' ? num(f.jumlah_potong) : num(f.berat_perkiraan_kg);
+    const est = lay ? Math.max(Math.round(kg * num(lay.harga)), num(lay.minimum_order), num(S.info.minimum_order)) : 0;
+    const sl = slots();
+    if (!f.jendela_jemput && sl[0]) f.jendela_jemput = sl[0][0];
+    b = '<h2>Kapan kurir boleh datang?</h2>' +
+      fieldHtml({ k: 'jendela_jemput', l: 'Waktu jemput', t: 'select', o: sl }) +
+      '<div class="card"><b>Ringkasan</b><p>' + esc(f.alamat_teks) + '</p><p>' + esc(lay ? lay.nama : '') + ', sekitar ' + esc(kg) + (lay && lay.satuan === 'potong' ? ' potong' : ' kg') + '</p>' +
+      '<p>Perkiraan harga cuci <b>' + rp(est) + '</b> + ongkos jemput-antar <b>' + rp(S.info.biaya_jemput_antar_dasar) + '</b></p>' +
+      '<p class="mut">Harga pasti setelah ditimbang. Kami tanya Anda dulu kalau berat berbeda jauh.</p><p class="mut">Bayar tunai ke kurir saat cucian diantar.</p></div>' +
+      '<div class="box warn"><b>Kebijakan ganti rugi</b><p>' + esc(S.info.kebijakan_ganti_rugi || 'Hubungi admin untuk klaim.') + '</p>' +
+      '<label><input type="checkbox" style="width:auto" data-bind="setuju" ' + (f.setuju ? 'checked' : '') + '> Saya sudah membaca</label></div>';
+  }
+  return '<div class="wrap">' + prog + b + '<button class="btn" data-act="lanjut">' + (st === 5 ? 'Pesan Sekarang' : 'Lanjut') + '</button>' +
+    '<button class="btn sec" data-act="mundur">' + (st === 1 ? 'Batal' : 'Kembali') + '</button></div>';
+}
+function vSukses(){
+  const s = S.sukses || {};
+  return '<div class="wrap"><h2>Pesanan berhasil ✔</h2><p>Nomor pesanan <b>' + esc(s.id_pesanan) + '</b>. Kurir akan segera ditugaskan.</p>' +
+    '<div class="kode">Kode serah-terima Anda<strong>' + esc(s.kode_serah) + '</strong><span class="mut">Sebutkan ke kurir saat ia datang. Jangan dibagikan ke orang lain.</span></div>' +
+    (s.peringatan ? '<div class="box warn">' + esc(s.peringatan) + '</div>' : '') +
+    '<button class="btn" data-act="home">Selesai</button></div>';
+}
+function vPelDetail(){
+  const D = S.detail; if (!D) return '<div class="wrap"><button class="btn" data-act="home">Kembali</button></div>';
+  const p = D.pesanan, aktif = ['Selesai', 'Dibatalkan', 'Bermasalah'].indexOf(p.status) < 0;
+  const tahap = { jemput: 'Foto saat dijemput', serah_mitra: 'Foto serah ke laundry', terima_mitra: 'Dicatat laundry', selesai: 'Foto cucian bersih', ambil: 'Foto saat diambil', antar: 'Foto saat diterima' };
+  return '<div class="wrap"><button class="btn sm sec" data-act="home">← Kembali</button>' +
+    '<h2>' + esc(p.id_pesanan) + ' ' + badge(p.status) + '</h2>' +
+    (p.status === 'Menunggu persetujuan' ?
+      '<div class="box warn"><b>Berat cucian Anda sudah ditimbang: ' + esc(p.berat_jemput_kg) + ' kg</b> (perkiraan Anda ' + esc(p.berat_perkiraan_kg || '-') + ' kg).<p>Harga cuci menjadi <b>' + rp(p.harga_perkiraan) + '</b>. Setuju?</p>' +
+      '<button class="btn ok" data-act="setuju" data-id="' + esc(p.id_pesanan) + '" data-v="1">Ya, setuju</button><button class="btn bad" data-act="setuju" data-id="' + esc(p.id_pesanan) + '" data-v="0">Tidak setuju</button></div>' : '') +
+    (['Bermasalah', 'Dibatalkan'].indexOf(p.status) < 0 ? stepper(p.status) : '') +
+    (aktif && p.kode_serah ? '<div class="kode">Kode serah-terima<strong>' + esc(p.kode_serah) + '</strong><span class="mut">Sebutkan ke kurir saat ia datang dan saat cucian diantar.</span></div>' : '') +
+    '<div class="card"><table>' +
+    '<tr><td>Layanan</td><td>' + esc(namaLay(p.layanan)) + '</td></tr>' +
+    '<tr><td>Alamat</td><td>' + esc(p.alamat_teks) + '<br><span class="mut">' + esc(p.patokan) + '</span></td></tr>' +
+    '<tr><td>Jemput</td><td>' + esc(p.jendela_jemput) + '</td></tr>' +
+    (D.mitra ? '<tr><td>Laundry</td><td>' + esc(D.mitra.nama_usaha) + '</td></tr>' : '') +
+    '<tr><td>Harga cuci</td><td>' + rp(p.harga_perkiraan) + '</td></tr><tr><td>Ongkos antar</td><td>' + rp(p.biaya_antar) + '</td></tr>' +
+    (p.total_final ? '<tr><td><b>Total</b></td><td><b>' + rp(p.total_final) + '</b></td></tr>' : '') + '</table></div>' +
+    (D.bukti.length ? '<h3>Foto bukti</h3>' + D.bukti.filter(b => b.ada_foto).map(b => '<button class="btn sm sec" data-act="lihatFoto" data-id="' + esc(p.id_pesanan) + '" data-b="' + esc(b.id_bukti) + '">' + esc(tahap[b.tahap] || b.tahap) + '</button>').join('') : '') +
+    (['Dipesan', 'Kurir ditugaskan'].indexOf(p.status) >= 0 ? '<button class="btn bad" data-act="batal" data-id="' + esc(p.id_pesanan) + '">Batalkan pesanan</button>' : '') +
+    (p.status === 'Selesai' && !p.rating ? '<button class="btn ok" data-act="rating" data-id="' + esc(p.id_pesanan) + '">⭐ Beri nilai</button>' : '') +
+    (p.rating ? '<p>Nilai Anda: ' + '⭐'.repeat(Number(p.rating)) + '</p>' : '') +
+    '<button class="btn sec" data-act="komplain" data-id="' + esc(p.id_pesanan) + '">Ada masalah dengan cucian</button></div>';
+}
+
+/* ============ DRIVER ============ */
+function mapsBtn(lat, lng, t){ return '<a class="btn sm sec" target="_blank" rel="noopener" href="' + peta(lat, lng) + '">🗺 ' + t + '</a>'; }
+function langkahDrv(p){
+  const m = p.mitra;
+  const toMitra = m ? mapsBtn(m.lat, m.lng, 'Rute ke ' + esc(m.nama_usaha)) : '<p class="mut">Laundry tujuan belum ditentukan, hubungi admin.</p>';
+  const toPel = mapsBtn(p.lat, p.lng, 'Rute ke pelanggan');
+  switch (p.status) {
+    case 'Kurir ditugaskan': return { t: '1. Sudah sampai: jemput cucian', a: 'fJemput', h: 'Minta kode 4 digit dari pelanggan, foto cucian, lalu timbang.', m: toPel };
+    case 'Menunggu persetujuan': return { i: 'Menunggu pelanggan menyetujui berat dan harga.' };
+    case 'Dijemput': return { t: '2. Berangkat ke laundry', a: 'berangkat', h: 'Bawa cucian ke laundry yang tertera.', m: toMitra };
+    case 'Menuju mitra': return { t: '3. Serahkan ke laundry (foto)', a: 'fSerah', h: 'Foto saat menyerahkan cucian ke pihak laundry.', m: toMitra };
+    case 'Sedang dicuci': return { i: 'Cucian sedang dikerjakan laundry. Tunggu kabar bila sudah siap.' };
+    case 'Siap diambil': return { t: '4. Ambil cucian bersih (foto)', a: 'fAmbil', h: 'Foto cucian bersih saat diambil.', m: toMitra };
+    case 'Diantar': return { t: '5. Antar ke pelanggan', a: 'fAntar', h: 'Minta kode 4 digit dari pelanggan dan foto saat cucian diterima.', m: toPel };
+    default: return { i: 'Ada masalah. Tunggu arahan admin.' };
+  }
+}
+function vDrv(){
+  const D = S.data, dr = D.drv || {}, on = dr.status_online === 'online';
+  const tab = S.tab || 'saya';
+  const saya = D.saya || [], ters = D.tersedia || [];
+  let b = '<div class="wrap"><div class="card"><div class="row"><div><b>Status Anda</b><br>' + (on ? '<span class="badge ok">Online, siap menerima tugas</span>' : '<span class="badge mut">Offline</span>') + '</div>' +
+    '<button class="btn sm ' + (on ? 'bad' : 'ok') + '" data-act="online" data-v="' + (on ? 0 : 1) + '">' + (on ? 'Matikan' : 'Mulai kerja') + '</button></div>' +
+    (dr.status_verifikasi !== 'terverifikasi' ? '<p class="box warn">Akun Anda belum diverifikasi admin.</p>' : '') +
+    '<p class="mut">Saldo upah: ' + rp(dr.saldo) + '</p></div>';
+  if (tab === 'saya') {
+    b += saya.length ? saya.map(p => {
+      const L = langkahDrv(p);
+      return '<div class="card"><div class="row"><b>' + esc(p.id_pesanan) + ' · ' + esc(p.nama_pelanggan) + '</b>' + badge(p.status) + '</div>' +
+        '<p>' + esc(p.alamat_teks) + '<br><span class="mut">' + esc(p.patokan) + '</span></p>' +
+        '<a class="btn sm sec" href="tel:' + esc(p.telepon) + '">📞 Telepon</a> ' + (L.m || '') +
+        (L.h ? hint(L.h) : '') + (L.i ? '<div class="box warn">' + esc(L.i) + '</div>' : '') +
+        (L.t ? '<button class="btn" data-act="' + L.a + '" data-id="' + esc(p.id_pesanan) + '">' + L.t + '</button>' : '') +
+        '<button class="btn sm sec" data-act="kendala" data-id="' + esc(p.id_pesanan) + '">Lapor kendala</button></div>';
+    }).join('') : '<p class="mut">Belum ada tugas. Lihat tab "Tugas baru".</p>';
+  } else {
+    b += !on ? '<div class="box warn">Tekan "Mulai kerja" dulu untuk melihat tugas baru.</div>' : ters.length ? ters.map(t =>
+      '<div class="card"><div class="row"><b>' + esc(t.id_pesanan) + '</b><span class="badge ok">Upah ' + rp(t.upah) + '</span></div><p>' + esc(t.alamat_teks) + '<br><span class="mut">' + esc(t.patokan) + '</span></p>' +
+      '<p class="mut">Perkiraan ' + esc(t.berat_perkiraan_kg || '-') + ' kg' + (t.jarak_km != null ? ' · ' + t.jarak_km + ' km dari Anda' : '') + '<br>Jemput: ' + esc(t.jendela_jemput) + '</p>' +
+      mapsBtn(t.lat, t.lng, 'Lihat lokasi') + '<button class="btn" data-act="terima" data-id="' + esc(t.id_tugas) + '">Terima tugas ini</button></div>').join('') : '<p class="mut">Belum ada tugas baru.</p>';
+  }
+  return hdr() + '<div class="tabs"><button class="' + (tab === 'saya' ? 'on' : '') + '" data-act="tab" data-v="saya">Tugas saya (' + saya.length + ')</button><button class="' + (tab === 'baru' ? 'on' : '') + '" data-act="tab" data-v="baru">Tugas baru (' + ters.length + ')</button></div>' + b + '</div>';
+}
+
+/* ============ MITRA ============ */
+function vMit(){
+  const D = S.data, M = D.mit || { mitra: {}, mesin: [] }, m = M.mitra, masuk = D.masuk || [];
+  const bk = m.status_buka;
+  let b = '<div class="wrap"><div class="card"><div class="row"><div><b>' + esc(m.nama_usaha) + '</b><br>' +
+    (bk === 'buka' ? '<span class="badge ok">Buka</span>' : bk === 'tutup' ? '<span class="badge mut">Tutup sementara</span>' : '<span class="badge warn">Status belum diperbarui</span>') + '</div>' +
+    '<button class="btn sm ' + (bk === 'buka' ? 'bad' : 'ok') + '" data-act="buka" data-v="' + (bk === 'buka' ? 0 : 1) + '">' + (bk === 'buka' ? 'Tutup sementara' : 'Buka') + '</button></div>' +
+    '<p>Sisa kapasitas hari ini: <b>' + esc(M.sisa_kapasitas_kg) + ' kg</b> dari ' + esc(m.kapasitas_harian_kg) + ' kg <a href="#" data-act="kapasitas">ubah</a></p>' +
+    '<button class="btn sec" data-act="konfirmasi">✔ Status mesin masih benar</button></div>' +
+    hint('Sentuh mesin untuk mengubah keadaannya: hijau kosong, kuning sedang jalan, merah rusak. Cukup itu saja.') +
+    '<h3>Mesin</h3><div class="grid">' + M.mesin.map(x => '<button class="mesin ' + esc(x.status) + '" data-act="mesinMenu" data-id="' + esc(x.id_mesin) + '" data-no="' + esc(x.nomor) + '">Mesin ' + esc(x.nomor) + '<small>' + (x.status === 'kosong' ? 'Kosong' : x.status === 'jalan' ? 'Jalan' + (x.selesai_pada ? ' sampai ' + esc(String(x.selesai_pada).slice(11, 16)) : '') : 'Rusak') + '</small></button>').join('') + '</div>' +
+    '<h3>Cucian untuk Anda</h3>' + (masuk.length ? masuk.map(p =>
+      '<div class="card"><div class="row"><b>' + esc(p.id_pesanan) + ' · ' + esc(namaLay(p.layanan)) + '</b>' + badge(p.status) + '</div>' +
+      '<p class="mut">Berat dari kurir: ' + esc(p.berat_jemput_kg || p.berat_perkiraan_kg || '-') + ' kg<br>' + esc(p.catatan) + '</p>' +
+      (p.status === 'Menuju mitra' ? '<button class="btn" data-act="mTerima" data-id="' + esc(p.id_pesanan) + '">Terima cucian</button><button class="btn sm sec" data-act="mTolak" data-id="' + esc(p.id_pesanan) + '">Tidak bisa terima</button>' : '') +
+      (p.status === 'Sedang dicuci' ? '<button class="btn ok" data-act="mSelesai" data-id="' + esc(p.id_pesanan) + '">Cucian selesai</button>' : '') +
+      (p.status === 'Siap diambil' ? '<div class="box ok">Menunggu kurir mengambil.</div>' : '') + '</div>').join('') : '<p class="mut">Belum ada cucian masuk.</p>');
+  return hdr() + b + '</div>';
+}
+
+/* ============ ADMIN & SUPER ADMIN ============ */
+function vAdm(){
+  const sup = S.user.peran === 'superadmin';
+  const tabs = [['perhatian', 'Butuh perhatian'], ['pesanan', 'Pesanan'], ['tiket', 'Masalah'], ['mitra', 'Mitra & driver'], ['baru', 'Pesan untuk pelanggan']].concat(sup ? [['laporan', 'Laporan'], ['atur', 'Pengaturan']] : []);
+  const t = S.tab || 'perhatian';
+  return hdr() + '<div class="tabs">' + tabs.map(x => '<button class="' + (t === x[0] ? 'on' : '') + '" data-act="tab" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div><div class="wrap">' + vAdmTab(t) + '</div>';
+}
+function psnRow(p){
+  return '<div class="card"><div class="row"><b>' + esc(p.id_pesanan) + ' · ' + esc(p.nama_pelanggan) + '</b>' + badge(p.status) + '</div><p class="mut">' + esc(p.alamat_teks) + '<br>Mitra: ' + esc(p.id_mitra || '-') + ' · Driver: ' + esc(p.id_driver || '-') + '</p><button class="btn sm sec" data-act="admDetail" data-id="' + esc(p.id_pesanan) + '">Buka</button></div>';
+}
+function vAdmTab(t){
+  const D = S.data, papan = D.papan || { pesanan: [], peringatan: [] };
+  if (t === 'perhatian') {
+    const w = papan.peringatan;
+    const byId = id => papan.pesanan.filter(p => p.id_pesanan === id)[0];
+    return (S.mudah ? hint('Di sini hanya yang perlu ditangani. Merah = segera, kuning = pantau.') : '') + (w.length ? w.map(x =>
+      '<div class="box ' + (x.tingkat === 'merah' ? 'bad' : 'warn') + '"><b>' + (x.tingkat === 'merah' ? 'Segera' : 'Pantau') + '</b>: ' + esc(x.pesan) + (x.id_pesanan ? ' (' + esc(x.id_pesanan) + ')' : '') + '<br>' + (x.id_pesanan && byId(x.id_pesanan) ? '<button class="btn sm" data-act="admDetail" data-id="' + esc(x.id_pesanan) + '">Tangani</button>' : '') + '</div>').join('') : '<div class="box ok">Semua berjalan normal.</div>') +
+      '<h3>Ringkasan</h3><p>Pesanan aktif: <b>' + papan.pesanan.filter(p => ['Selesai', 'Dibatalkan'].indexOf(p.status) < 0).length + '</b> · Masalah terbuka: <b>' + (D.tiket || []).filter(x => x.status !== 'selesai').length + '</b></p>';
+  }
+  if (t === 'pesanan') {
+    const f = S.form._filter || '';
+    return fieldHtml({ k: '_filter', t: 'select', o: [['', 'Semua status']].concat(Object.keys(LBL).map(k => [k, LBL[k]])) }).replace('data-bind="_filter"', 'data-bind="_filter" data-re="1"') + '<div class="cols">' +
+      papan.pesanan.filter(p => !f || p.status === f).map(psnRow).join('') + '</div>';
+  }
+  if (t === 'tiket') {
+    return '<div class="cols">' + (D.tiket || []).map(x =>
+      '<div class="card"><div class="row"><b>' + esc(x.id_tiket) + ' · ' + esc(x.kategori) + '</b><span class="badge ' + (x.status === 'selesai' ? 'ok' : 'warn') + '">' + esc(x.status) + '</span></div><p>' + esc(x.deskripsi) + '</p><p class="mut">Pesanan ' + esc(x.id_pesanan) + ' · batas ' + esc(String(x.batas_waktu).slice(0, 16)) + '</p>' +
+      '<button class="btn sm sec" data-act="tiketUbah" data-id="' + esc(x.id_tiket) + '">Ubah</button></div>').join('') + '</div>' + ((D.tiket || []).length ? '' : '<p class="mut">Belum ada masalah.</p>');
+  }
+  if (t === 'mitra') {
+    const K = D.kap || { mitra: [], mesin: [] };
+    return '<h3>Laundry mitra</h3><div class="cols">' + K.mitra.map(m => '<div class="card"><div class="row"><b>' + esc(m.nama_usaha) + '</b><span class="badge ' + (m.status_buka === 'buka' ? 'ok' : 'warn') + '">' + esc(m.status_buka) + '</span></div><p class="mut">Kapasitas terpakai ' + esc(m.kapasitas_terpakai_kg) + ' / ' + esc(m.kapasitas_harian_kg) + ' kg · MOU ' + esc(m.mou_status) + '</p><div class="grid">' +
+      K.mesin.filter(x => x.id_mitra === m.id_mitra).map(x => '<span class="badge ' + (x.status === 'kosong' ? 'ok' : x.status === 'rusak' ? 'bad' : 'warn') + '">Mesin ' + esc(x.nomor) + ': ' + esc(x.status) + '</span>').join('') + '</div></div>').join('') + '</div>' +
+      '<h3>Driver</h3><div class="cols">' + (D.drivers || []).map(d => '<div class="card"><div class="row"><b>' + esc(d.nama) + '</b><span class="badge ' + (d.status_online === 'online' ? 'ok' : 'mut') + '">' + esc(d.status_online) + '</span></div><p class="mut">' + esc(d.kendaraan) + ' ' + esc(d.plat) + ' · ' + esc(d.status_verifikasi) + '</p><button class="btn sm sec" data-act="verif" data-id="' + esc(d.id_driver) + '" data-v="' + (d.status_verifikasi === 'terverifikasi' ? 0 : 1) + '">' + (d.status_verifikasi === 'terverifikasi' ? 'Cabut verifikasi' : 'Verifikasi') + '</button></div>').join('') + '</div>';
+  }
+  if (t === 'baru') {
+    return hint('Untuk pelanggan yang memesan lewat telepon atau WhatsApp: isi datanya di sini atas nama mereka.') + '<button class="btn" data-act="pesanUntuk">+ Buat pesanan atas nama pelanggan</button>';
+  }
+  if (t === 'laporan') {
+    const L = D.lap; if (!L) return '<p class="mut">Memuat...</p>';
+    return '<div class="card"><p>Total pesanan: <b>' + L.total_pesanan + '</b></p><p>Pendapatan dari pesanan selesai: <b>' + rp(L.pendapatan_selesai) + '</b></p><p>Rata-rata nilai: <b>' + (L.rata_rating == null ? '-' : L.rata_rating) + '</b></p><p>Masalah terbuka: <b>' + L.tiket_terbuka + '</b></p><table>' +
+      Object.keys(L.per_status).map(k => '<tr><td>' + esc(k) + '</td><td>' + L.per_status[k] + '</td></tr>').join('') + '</table></div>';
+  }
+  if (t === 'atur') {
+    const lay = D.layananAll || [], pg = D.pengaturan || [];
+    return '<h3>Layanan dan harga</h3>' + lay.map(l => '<div class="card"><div class="row"><b>' + esc(l.nama) + '</b><span class="badge ' + (l.aktif === 'ya' ? 'ok' : 'mut') + '">' + esc(l.aktif) + '</span></div><p>' + rp(l.harga) + ' per ' + esc(l.satuan) + ' · minimum ' + rp(l.minimum_order) + '</p><button class="btn sm sec" data-act="layEdit" data-id="' + esc(l.id_layanan) + '">Ubah</button></div>').join('') +
+      '<button class="btn sec" data-act="layEdit" data-id="">+ Tambah layanan</button>' +
+      '<h3>Aturan sistem</h3>' + pg.map(x => '<div class="card"><b>' + esc(x.kunci) + '</b><p class="mut">' + esc(x.keterangan) + '</p><p>Nilai: <b>' + esc(x.nilai === '' ? '(kosong)' : x.nilai) + '</b></p><button class="btn sm sec" data-act="pgEdit" data-k="' + esc(x.kunci) + '">Ubah</button></div>').join('');
+  }
+  return '';
+}
+function vAdminDetail(){
+  const D = S.detail; if (!D) return '';
+  const p = D.pesanan;
+  return '<h3>' + esc(p.id_pesanan) + ' ' + badge(p.status) + '</h3><div class="card"><table>' +
+    '<tr><td>Pelanggan</td><td>' + esc(p.nama_pelanggan) + ' · ' + esc(p.telepon) + '</td></tr>' +
+    '<tr><td>Alamat</td><td>' + esc(p.alamat_teks) + ' <a target="_blank" rel="noopener" href="' + petaLihat(p.lat, p.lng) + '">peta</a></td></tr>' +
+    '<tr><td>Layanan</td><td>' + esc(namaLay(p.layanan)) + '</td></tr>' +
+    '<tr><td>Berat</td><td>perkiraan ' + esc(p.berat_perkiraan_kg || '-') + ' · kurir ' + esc(p.berat_jemput_kg || '-') + ' · laundry ' + esc(p.berat_mitra_kg || '-') + (p.selisih_persen !== '' ? ' (selisih ' + esc(p.selisih_persen) + '%)' : '') + '</td></tr>' +
+    '<tr><td>Harga</td><td>' + rp(p.harga_perkiraan) + ' + ' + rp(p.biaya_antar) + (p.total_final ? ' = <b>' + rp(p.total_final) + '</b>' : '') + '</td></tr>' +
+    '<tr><td>Mitra / Driver</td><td>' + esc(p.id_mitra || '-') + ' / ' + esc(p.id_driver || '-') + '</td></tr>' +
+    '<tr><td>Kode serah</td><td>' + esc(p.kode_serah) + '</td></tr><tr><td>Catatan</td><td>' + esc(p.catatan) + '</td></tr></table></div>' +
+    '<h3>Bukti foto</h3>' + (D.bukti.length ? D.bukti.map(b => '<div><b>' + esc(b.tahap) + '</b> ' + (b.berat_kg !== '' ? esc(b.berat_kg) + ' kg ' : '') + '<span class="mut">' + esc(String(b.waktu).slice(0, 16)) + '</span> ' +
+      (b.ada_foto ? '<button class="btn sm sec" data-act="lihatFoto" data-id="' + esc(p.id_pesanan) + '" data-b="' + esc(b.id_bukti) + '">Foto</button>' : '') +
+      (b.ada_timbangan ? '<button class="btn sm sec" data-act="lihatFoto" data-id="' + esc(p.id_pesanan) + '" data-b="' + esc(b.id_bukti) + '" data-j="timbangan">Timbangan</button>' : '') + '</div>').join('') : '<p class="mut">Belum ada.</p>') +
+    '<h3>Tindakan</h3><button class="btn sm" data-act="tugasDriver" data-id="' + esc(p.id_pesanan) + '">Pilih driver</button><button class="btn sm" data-act="tugasMitra" data-id="' + esc(p.id_pesanan) + '">Pilih laundry</button>' +
+    (['Selesai', 'Dibatalkan'].indexOf(p.status) < 0 ? '<button class="btn sm bad" data-act="admBatal" data-id="' + esc(p.id_pesanan) + '">Batalkan pesanan</button>' : '') +
+    '<button class="btn sm sec" data-act="komplain" data-id="' + esc(p.id_pesanan) + '">Buat tiket masalah</button>';
+}
+
+/* ============ render ============ */
+function render(){
+  let h;
+  document.body.classList.toggle('lebar', !!(S.user && (S.user.peran === 'admin' || S.user.peran === 'superadmin')));
+  if (!S.api) h = vSetup();
+  else if (!S.token || !S.user) h = vLogin();
+  else h = ({ pelanggan: vPel, driver: vDrv, mitra: vMit, admin: vAdm, superadmin: vAdm })[S.user.peran]();
+  $('#app').innerHTML = h;
+  $('#modal').innerHTML = S.modal ? vModal() : '';
+  if (S.view === 'wiz' && S.step === 1 && S.mapsKey && S.user && S.user.peran === 'pelanggan') initPeta();
+}
+function sibuk(){ return !!S.modal || (S.user && S.user.peran === 'pelanggan' && S.view === 'wiz'); }
+
+/* ============ peta ============ */
+function muatMaps(){
+  if (window.google && window.google.maps) return Promise.resolve();
+  if (!window.__mp) window.__mp = new Promise((a, b) => {
+    window.__mapsReady = a;
+    const s = document.createElement('script');
+    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(S.mapsKey) + '&callback=__mapsReady';
+    s.onerror = b; document.head.appendChild(s);
+  });
+  return window.__mp;
+}
+async function initPeta(){
+  const el = $('#peta'); if (!el) return;
+  try {
+    await muatMaps();
+    const pos = { lat: num(S.form.lat) || -6.2, lng: num(S.form.lng) || 106.8166 };
+    const m = new google.maps.Map(el, { center: pos, zoom: 16, disableDefaultUI: true, gestureHandling: 'greedy' });
+    const mk = new google.maps.Marker({ position: pos, map: m, draggable: true });
+    const gc = new google.maps.Geocoder();
+    const set = p => {
+      S.form.lat = p.lat(); S.form.lng = p.lng();
+      gc.geocode({ location: p }, (r, st) => {
+        if (st === 'OK' && r[0]) { S.form.alamat_teks = r[0].formatted_address; const ta = document.querySelector('[data-bind=alamat_teks]'); if (ta) ta.value = S.form.alamat_teks; }
+      });
+    };
+    mk.addListener('dragend', e => set(e.latLng));
+    m.addListener('click', e => { mk.setPosition(e.latLng); set(e.latLng); });
+    if (S.form.lat && !S.form.alamat_teks) set(new google.maps.LatLng(pos.lat, pos.lng));
+  } catch (e) { el.textContent = 'Peta tidak bisa dimuat. Pakai tombol lokasi di atas.'; }
+}
+
+/* ============ data ============ */
+async function refresh(senyap){
+  const p = S.user.peran;
+  if (p === 'pelanggan') {
+    S.data.pesanan = await api('pesanan_saya', {}, senyap);
+    if (S.view === 'detail' && S.detail) S.detail = await api('pesanan_detail', { id_pesanan: S.detail.pesanan.id_pesanan }, senyap);
+  } else if (p === 'driver') { Object.assign(S.data, await api('driver_semua', {}, senyap)); }
+  else if (p === 'mitra') { Object.assign(S.data, await api('mitra_semua', {}, senyap)); }
+  else {
+    Object.assign(S.data, await api('admin_semua', {}, senyap));
+    if (p === 'superadmin' && S.tab === 'laporan') S.data.lap = await api('super_laporan', {}, senyap);
+  }
+  render();
+}
+async function mulai(){
+  S.view = 'home'; S.step = 1; S.data = {}; S.form = {};
+  const p = S.user.peran;
+  if (p === 'pelanggan' || admin2()) { S.layanan = await api('layanan_daftar', {}, true); }
+  if (p === 'pelanggan') { S.info = await api('info_publik', {}, true); }
+  S.tab = p === 'driver' ? 'saya' : 'perhatian';
+  await refresh();
+}
+function admin2(){ return S.user.peran === 'admin' || S.user.peran === 'superadmin'; }
+function keluarLokal(){ S.token = ''; S.user = null; S.modal = null; store.del('token'); store.del('user'); render(); }
+function simpanSesi(r){ S.token = r.token; S.user = r.pengguna; store.set('token', r.token); store.set('user', JSON.stringify(r.pengguna)); S.form = {}; }
+async function segarSuper(){
+  S.data.layananAll = await api('super_daftar', { tab: 'Layanan' }, true);
+  S.data.pengaturan = await api('super_daftar', { tab: 'Pengaturan' }, true);
+}
+
+/* ============ aksi ============ */
+const ACT = {
+  async simpanServer(){
+    const u = String(S.form.api || '').trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u) && !/^https:\/\/.+/.test(u)) throw new Error('Alamat server harus diawali https://');
+    S.api = u; store.set('api', u); S.mapsKey = String(S.form.mapskey || '').trim(); store.set('mapskey', S.mapsKey); S.form = {}; render();
+  },
+  ubahServer(){ S.form = { api: S.api, mapskey: S.mapsKey }; S.api = ''; render(); },
+  gantiMode(){ S.form._daftar = !S.form._daftar; render(); },
+  async masuk(){
+    simpanSesi(await api('login', { telepon: S.form.telepon, kode_akses: S.form.kode_akses })); await mulai();
+  },
+  async daftar(){
+    simpanSesi(await api('daftar', { nama: S.form.nama, telepon: S.form.telepon, kode_akses: S.form.kode_akses })); await mulai();
+  },
+  async keluar(){ try { await api('keluar', {}, true); } catch (e) {} keluarLokal(); },
+  tab(d){ S.tab = d.v; S.form = {}; render(); if (d.v === 'laporan') jalan(() => refresh()); if (d.v === 'atur') jalan(async () => { await segarSuper(); render(); }); },
+  tutup(){ S.modal = null; render(); },
+  async kirimForm(){
+    const m = S.modal;
+    for (const f of m.fields) if (f.r && !String(S.form[f.k] == null ? '' : S.form[f.k]).trim()) throw new Error('Mohon isi: ' + f.l);
+    const r = await api(m.aksi, Object.assign({}, m.extra, S.form));
+    S.modal = null; toast('Berhasil');
+    if (m.pasca) await m.pasca(r);
+    await refresh(); if (S.tab === 'atur') { await segarSuper(); render(); }
+  },
+  home(){ S.view = 'home'; S.detail = null; S.sukses = null; S.form = {}; render(); jalan(() => refresh(true)); },
+  async bantu(){
+    const w = S.info.nomor_admin_wa;
+    if (!w) throw new Error('Nomor admin belum diatur. Mohon tanya langsung ke pengelola.');
+    window.open('https://wa.me/62' + w.replace(/^0/, '') + '?text=' + encodeURIComponent('Halo, saya mau dibantu memesan laundry.'), '_blank');
+  },
+
+  /* pelanggan */
+  wiz(){ S.view = 'wiz'; S.step = 1; S.form = {}; render(); },
+  pilih(d){ S.form[d.k] = d.v; if (d.k === 'id_layanan') { delete S.form.ukuran_perkiraan; delete S.form.berat_perkiraan_kg; delete S.form.jumlah_potong; } render(); },
+  ukuran(d){ S.form.ukuran_perkiraan = d.v; S.form.berat_perkiraan_kg = d.kg; render(); },
+  gps(){
+    return new Promise((res, rej) => {
+      if (!navigator.geolocation) return rej(new Error('HP Anda belum mendukung lokasi'));
+      load(1);
+      navigator.geolocation.getCurrentPosition(p => { load(-1); S.form.lat = p.coords.latitude; S.form.lng = p.coords.longitude; if (!S.form.alamat_teks && !S.mapsKey) toast('Lokasi tersimpan. Mohon tulis alamatnya.'); render(); res(); },
+        () => { load(-1); rej(new Error('Lokasi belum bisa diambil. Izinkan lokasi di pengaturan HP, lalu coba lagi.')); }, { enableHighAccuracy: true, timeout: 15000 });
+    });
+  },
+  mundur(){ if (S.step === 1) { S.view = 'home'; S.form = {}; } else S.step--; render(); },
+  async lanjut(){
+    const f = S.form, lay = layPilih(), st = S.step;
+    if (st === 1) { if (!f.lat) throw new Error('Tekan tombol "Saya ada di sini sekarang" dulu'); if (!String(f.alamat_teks || '').trim()) throw new Error('Alamat belum diisi'); }
+    if (st === 2 && !lay) throw new Error('Pilih salah satu layanan');
+    if (st === 3 && !(lay.satuan === 'potong' ? num(f.jumlah_potong) > 0 : num(f.berat_perkiraan_kg) > 0)) throw new Error('Pilih ukuran atau isi jumlah cucian');
+    if (st < 5) { S.step++; render(); return; }
+    if (!f.setuju) throw new Error('Centang dulu bahwa Anda sudah membaca kebijakan');
+    const cat = CATATAN.filter((c, i) => f['cat' + i]).concat(f.catatan_teks ? [f.catatan_teks] : []).join('; ');
+    S.sukses = await api('pesanan_buat', {
+      alamat_teks: f.alamat_teks, patokan: f.patokan, lat: f.lat, lng: f.lng, id_layanan: f.id_layanan, ukuran_perkiraan: f.ukuran_perkiraan,
+      berat_perkiraan_kg: lay.satuan === 'potong' ? '' : f.berat_perkiraan_kg, jumlah_potong: lay.satuan === 'potong' ? f.jumlah_potong : '',
+      catatan: cat, foto_base64: f.foto_base64, jendela_jemput: f.jendela_jemput, metode_bayar: 'tunai'
+    });
+    S.view = 'sukses'; S.form = {}; render();
+  },
+  async detail(d){ S.detail = await api('pesanan_detail', { id_pesanan: d.id }); S.view = 'detail'; render(); },
+  async setuju(d){ await api('setuju_harga', { id_pesanan: d.id, setuju: d.v === '1' }); toast(d.v === '1' ? 'Terima kasih, cucian dilanjutkan' : 'Admin akan menghubungi Anda'); await refresh(); },
+  async batal(d){ if (!confirm('Batalkan pesanan ini?')) return; await api('pesanan_batal', { id_pesanan: d.id }); toast('Pesanan dibatalkan'); S.view = 'home'; await refresh(); },
+  rating(d){ openForm('Beri nilai', [{ k: 'rating', l: 'Nilai', t: 'select', d: '5', o: [['5', '⭐⭐⭐⭐⭐ Sangat puas'], ['4', '⭐⭐⭐⭐ Puas'], ['3', '⭐⭐⭐ Cukup'], ['2', '⭐⭐ Kurang'], ['1', '⭐ Buruk']] }, { k: 'komentar', l: 'Komentar (boleh kosong)', t: 'area' }], 'rating_beri', { id_pesanan: d.id }); },
+  komplain(d){ openForm('Ada masalah?', [{ k: 'kategori', l: 'Masalah apa', t: 'select', d: 'komplain', o: [['komplain', 'Komplain umum'], ['cucian_rusak', 'Cucian rusak'], ['cucian_hilang', 'Cucian hilang'], ['terlambat', 'Terlambat'], ['harga', 'Soal harga']] }, { k: 'deskripsi', l: 'Ceritakan singkat', t: 'area', r: true }, { k: 'foto_base64', l: 'Foto (kalau ada)', t: 'foto' }], 'komplain', { id_pesanan: d.id }); },
+  async lihatFoto(d){
+    const r = await api('foto_ambil', { id_pesanan: d.id, id_bukti: d.b, jenis: d.j || 'bukti' });
+    const keep = S.modal; S.modal = { type: 'html', html: '<img src="' + r.data_url + '" style="width:100%;border-radius:12px" alt="foto bukti">', balik: keep }; render();
+  },
+
+  /* driver */
+  async online(d){
+    await api('online_set', { online: d.v === '1' });
+    if (d.v === '1') kirimLokasi();
+    await refresh();
+  },
+  async terima(d){ await api('tugas_terima', { id_tugas: d.id }); toast('Tugas diterima'); S.tab = 'saya'; await refresh(); },
+  fJemput(d){ openForm('Jemput cucian', [{ k: 'kode_serah', l: 'Kode 4 digit dari pelanggan', t: 'tel', r: true }, { k: 'berat_kg', l: 'Berat hasil timbang (kg)', t: 'number', r: true }, { k: 'foto_base64', l: 'Foto cucian', t: 'foto', r: true }, { k: 'foto_timbangan_base64', l: 'Foto angka timbangan', t: 'foto', r: true }], 'jemput_selesai', { id_pesanan: d.id }, r => { toast(r.status === 'Menunggu persetujuan' ? 'Berat beda jauh, menunggu persetujuan pelanggan' : 'Cucian dijemput'); }); },
+  async berangkat(d){ await api('berangkat_ke_mitra', { id_pesanan: d.id }); await refresh(); },
+  fSerah(d){ openForm('Serahkan ke laundry', [{ k: 'foto_base64', l: 'Foto saat serah-terima', t: 'foto', r: true }], 'serah_mitra', { id_pesanan: d.id }); },
+  fAmbil(d){ openForm('Ambil cucian bersih', [{ k: 'foto_base64', l: 'Foto cucian bersih', t: 'foto', r: true }], 'ambil_selesai', { id_pesanan: d.id }); },
+  fAntar(d){ openForm('Antar ke pelanggan', [{ k: 'kode_serah', l: 'Kode 4 digit dari pelanggan', t: 'tel', r: true }, { k: 'foto_base64', l: 'Foto cucian diterima', t: 'foto', r: true }], 'antar_selesai', { id_pesanan: d.id }, r => toast('Selesai. Total tagihan ' + rp(r.total_final))); },
+  kendala(d){ openForm('Lapor kendala', [{ k: 'kategori', l: 'Kendala', t: 'select', d: 'pelanggan_tidak_ada', o: [['pelanggan_tidak_ada', 'Pelanggan tidak ada'], ['alamat_salah', 'Alamat salah'], ['mitra_tutup', 'Laundry tutup'], ['kendaraan', 'Kendaraan bermasalah'], ['lain', 'Lainnya']] }, { k: 'deskripsi', l: 'Keterangan', t: 'area' }, { k: 'foto_base64', l: 'Foto (kalau ada)', t: 'foto' }], 'lapor_kendala', { id_pesanan: d.id }); },
+
+  /* mitra */
+  async buka(d){ await api('mitra_buka', { buka: d.v === '1' }); await refresh(); },
+  async konfirmasi(){ await api('mitra_konfirmasi', {}); toast('Terima kasih, status diperbarui'); await refresh(); },
+  kapasitas(){ openForm('Kapasitas harian', [{ k: 'kapasitas_harian_kg', l: 'Berapa kg sanggup dicuci per hari', t: 'number', d: (S.data.mit.mitra.kapasitas_harian_kg), r: true }], 'mitra_buka', { buka: S.data.mit.mitra.status_buka === 'buka' }); },
+  mesinMenu(d){ S.modal = { type: 'mesin', id: d.id, nomor: d.no }; render(); },
+  async mesinSet(d){ await api('mesin_set', { id_mesin: d.id, status: d.st, menit: d.menit, estimasi_baik: d.est }); S.modal = null; toast('Tersimpan'); await refresh(); },
+  mTerima(d){ openForm('Terima cucian', [{ k: 'berat_kg', l: 'Berat hasil timbang laundry (kg)', t: 'number', r: true }, { k: 'foto_base64', l: 'Foto (boleh kosong)', t: 'foto' }], 'mitra_terima', { id_pesanan: d.id }); },
+  mTolak(d){ openForm('Tidak bisa terima', [{ k: 'alasan', l: 'Alasannya', t: 'area', r: true }], 'mitra_tolak', { id_pesanan: d.id }); },
+  mSelesai(d){ openForm('Cucian selesai', [{ k: 'foto_base64', l: 'Foto cucian bersih', t: 'foto', r: true }], 'mitra_selesai', { id_pesanan: d.id }); },
+
+  /* admin */
+  async admDetail(d){ S.detail = await api('pesanan_detail', { id_pesanan: d.id }); S.modal = { type: 'pdetail' }; render(); },
+  tugasDriver(d){
+    const o = (S.data.drivers || []).filter(x => x.status_verifikasi === 'terverifikasi').map(x => [x.id_driver, x.nama + ' (' + x.status_online + ')']);
+    if (!o.length) throw new Error('Belum ada driver terverifikasi');
+    openForm('Pilih driver', [{ k: 'id_driver', l: 'Driver', t: 'select', d: o[0][0], o: o }], 'admin_tugaskan_driver', { id_pesanan: d.id });
+  },
+  tugasMitra(d){
+    const o = ((S.data.kap || {}).mitra || []).map(x => [x.id_mitra, x.nama_usaha + ' (' + x.status_buka + ')']);
+    openForm('Pilih laundry', [{ k: 'id_mitra', l: 'Laundry', t: 'select', d: o[0] && o[0][0], o: o }], 'admin_tugaskan_mitra', { id_pesanan: d.id });
+  },
+  async admBatal(d){ if (!confirm('Batalkan pesanan ini?')) return; await api('admin_batal', { id_pesanan: d.id }); S.modal = null; toast('Dibatalkan'); await refresh(); },
+  tiketUbah(d){ openForm('Ubah masalah ' + d.id, [{ k: 'status', l: 'Status', t: 'select', d: 'diproses', o: [['baru', 'Baru'], ['diproses', 'Sedang diproses'], ['selesai', 'Selesai']] }, { k: 'penanggung_jawab', l: 'Penanggung jawab' }, { k: 'kompensasi', l: 'Kompensasi (Rp, kalau ada)', t: 'number' }], 'admin_tiket_ubah', { id_tiket: d.id }); },
+  async verif(d){ await api('admin_driver_verifikasi', { id_driver: d.id, terverifikasi: d.v === '1' }); await refresh(); },
+  pesanUntuk(){
+    const o = (S.layanan || []).map(l => [l.id_layanan, l.nama + ' (' + rp(l.harga) + '/' + l.satuan + ')']);
+    openForm('Pesanan atas nama pelanggan', [{ k: 'telepon', l: 'Nomor HP pelanggan', t: 'tel', r: true }, { k: 'nama', l: 'Nama pelanggan', r: true }, { k: 'alamat_teks', l: 'Alamat', t: 'area', r: true }, { k: 'patokan', l: 'Patokan' },
+      { k: 'koordinat', l: 'Titik lokasi (tempel dari Google Maps, contoh: -6.2000, 106.8166)', r: true }, { k: 'id_layanan', l: 'Layanan', t: 'select', d: o[0] && o[0][0], o: o }, { k: 'berat_perkiraan_kg', l: 'Perkiraan berat (kg) atau jumlah potong', t: 'number', r: true }], 'admin_pesan_untuk', {}, r => toast('Pesanan ' + r.id_pesanan + ' dibuat. Kode serah pelanggan: ' + r.kode_serah));
+    S.modal.prepare = true;
+  },
+  layEdit(d){
+    const l = (S.data.layananAll || []).filter(x => x.id_layanan === d.id)[0] || {};
+    openForm(d.id ? 'Ubah layanan' : 'Tambah layanan', [{ k: 'nama', l: 'Nama layanan', d: l.nama || '', r: true }, { k: 'satuan', l: 'Satuan', t: 'select', d: l.satuan || 'kg', o: [['kg', 'per kg'], ['potong', 'per potong']] }, { k: 'harga', l: 'Harga (Rp)', t: 'number', d: l.harga === undefined ? '' : l.harga, r: true }, { k: 'minimum_order', l: 'Minimum order (Rp)', t: 'number', d: l.minimum_order === undefined ? '' : l.minimum_order }, { k: 'aktif', l: 'Aktif', t: 'select', d: l.aktif || 'ya', o: [['ya', 'Ya'], ['tidak', 'Tidak']] }], 'super_simpan', { tab: 'Layanan', data: {} });
+    S.modal.layanan = d.id;
+  },
+  pgEdit(d){
+    const x = (S.data.pengaturan || []).filter(r => r.kunci === d.k)[0] || {};
+    openForm('Ubah ' + d.k, [{ k: 'nilai', l: x.keterangan || 'Nilai', d: x.nilai == null ? '' : x.nilai, t: d.k === 'kebijakan_ganti_rugi' ? 'area' : 'text' }], 'super_simpan', { tab: 'Pengaturan', data: { kunci: d.k } });
+    S.modal.pengaturan = true;
+  }
+};
+
+/* pembungkus khusus: formulir yang perlu penyesuaian muatan sebelum dikirim */
+const kirimAsli = ACT.kirimForm;
+ACT.kirimForm = async function(){
+  const m = S.modal;
+  if (m && m.aksi === 'admin_pesan_untuk') {
+    const k = String(S.form.koordinat || '').split(/[,;\s]+/).filter(Boolean);
+    if (k.length < 2 || isNaN(Number(k[0])) || isNaN(Number(k[1]))) throw new Error('Titik lokasi tidak benar. Contoh: -6.2000, 106.8166');
+    S.form.lat = k[0]; S.form.lng = k[1];
+    const lay = (S.layanan || []).filter(l => l.id_layanan === S.form.id_layanan)[0];
+    if (lay && lay.satuan === 'potong') { S.form.jumlah_potong = S.form.berat_perkiraan_kg; S.form.berat_perkiraan_kg = ''; }
+  }
+  if (m && m.layanan !== undefined) { m.extra.data = { id_layanan: m.layanan || '', nama: S.form.nama, satuan: S.form.satuan, harga: S.form.harga, minimum_order: S.form.minimum_order, aktif: S.form.aktif }; S.form = {}; }
+  if (m && m.pengaturan) { m.extra.data.nilai = S.form.nilai; S.form = {}; }
+  return kirimAsli();
+};
+
+/* ============ event ============ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
+  const f = ACT[el.dataset.act]; if (f) jalan(() => f(el.dataset, el));
+});
+document.addEventListener('input', e => {
+  const t = e.target, k = t.dataset && t.dataset.bind;
+  if (k && t.type !== 'checkbox' && t.type !== 'file' && t.tagName !== 'SELECT') S.form[k] = t.value;
+});
+document.addEventListener('change', async e => {
+  const t = e.target, k = t.dataset && t.dataset.bind;
+  if (k) {
+    const v = t.type === 'checkbox' ? t.checked : t.value;
+    if (k === '_mudah') { S.mudah = v; store.set('mudah', v ? '1' : '0'); } else S.form[k] = v;
+    if (t.dataset.re || t.type === 'checkbox' && k === '_mudah') render();
+  }
+  if (t.type === 'file' && t.dataset.foto) {
+    const file = t.files && t.files[0]; if (!file) return;
+    try {
+      const u = await kompres(file); S.form[t.dataset.foto] = u;
+      const box = t.closest('.foto'); const im = box.querySelector('img'); im.src = u; im.hidden = false; box.classList.add('ada');
+    } catch (x) { toast('Foto belum bisa dibaca, coba lagi', true); }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !S.token) { const b = document.querySelector('.btn[data-act=masuk],.btn[data-act=daftar]'); if (b) b.click(); }
+});
+
+/* ============ jadwal berkala ============ */
+setInterval(() => { if (S.token && S.user && !document.hidden && !sibuk()) jalan(() => refresh(true)); }, 15000);
+function kirimLokasi(){
+  if (!S.user || S.user.peran !== 'driver' || !navigator.geolocation) return;
+  const dr = S.data.drv; if (!dr || dr.status_online !== 'online') return;
+  navigator.geolocation.getCurrentPosition(p => { api('lokasi_set', { lat: p.coords.latitude, lng: p.coords.longitude }, true).catch(() => {}); }, () => {}, { timeout: 10000 });
+}
+setInterval(kirimLokasi, 60000);
+
+/* ============ mulai ============ */
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+render();
+if (S.api && S.token && S.user) jalan(mulai);
+</script>
+</body>
+</html>

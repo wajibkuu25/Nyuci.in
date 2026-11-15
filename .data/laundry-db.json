@@ -1,0 +1,446 @@
+{
+  "Pengguna": [
+    {
+      "id_pengguna": "U0001",
+      "nama": "Pengelola Utama",
+      "telepon": "081200000001",
+      "peran": "superadmin",
+      "kode_akses": "111111",
+      "status": "aktif",
+      "dibuat": "2026-11-15 10:02:32"
+    },
+    {
+      "id_pengguna": "U0002",
+      "nama": "Admin Operasional",
+      "telepon": "081200000002",
+      "peran": "admin",
+      "kode_akses": "222222",
+      "status": "aktif",
+      "dibuat": "2026-11-15 10:02:32"
+    },
+    {
+      "id_pengguna": "U0003",
+      "nama": "Budi Kurir",
+      "telepon": "081200000003",
+      "peran": "driver",
+      "kode_akses": "333333",
+      "status": "aktif",
+      "dibuat": "2026-11-15 10:02:32"
+    },
+    {
+      "id_pengguna": "U0004",
+      "nama": "Bu Rina (Bersih Kilat)",
+      "telepon": "081200000004",
+      "peran": "mitra",
+      "kode_akses": "444444",
+      "status": "aktif",
+      "dibuat": "2026-11-15 10:02:32"
+    },
+    {
+      "id_pengguna": "U0005",
+      "nama": "Bu Sari",
+      "telepon": "081200000005",
+      "peran": "pelanggan",
+      "kode_akses": "555555",
+      "status": "aktif",
+      "dibuat": "2026-11-15 10:02:32"
+    },
+    {
+      "id_pengguna": "U0006",
+      "nama": "Andi Kurir",
+      "telepon": "081200000006",
+      "peran": "driver",
+      "kode_akses": "666666",
+      "status": "aktif",
+      "dibuat": "2026-11-15 10:02:32"
+    },
+    {
+      "id_pengguna": "U0007",
+      "nama": "Pak Joko (Segar Wangi)",
+      "telepon": "081200000007",
+      "peran": "mitra",
+      "kode_akses": "777777",
+      "status": "aktif",
+      "dibuat": "2026-11-15 10:02:32"
+    }
+  ],
+  "Layanan": [
+    {
+      "id_layanan": "L0001",
+      "nama": "Cuci Kering Lipat",
+      "satuan": "kg",
+      "harga": 8000,
+      "minimum_order": 16000,
+      "aktif": "ya"
+    },
+    {
+      "id_layanan": "L0002",
+      "nama": "Cuci + Setrika Rapi",
+      "satuan": "kg",
+      "harga": 10000,
+      "minimum_order": 20000,
+      "aktif": "ya"
+    },
+    {
+      "id_layanan": "L0003",
+      "nama": "Express 6 Jam",
+      "satuan": "kg",
+      "harga": 15000,
+      "minimum_order": 30000,
+      "aktif": "ya"
+    },
+    {
+      "id_layanan": "L0004",
+      "nama": "Bedcover & Selimut",
+      "satuan": "potong",
+      "harga": 15000,
+      "minimum_order": 15000,
+      "aktif": "ya"
+    }
+  ],
+  "Pengaturan": [
+    {
+      "kunci": "biaya_jemput_antar_dasar",
+      "nilai": 5000,
+      "keterangan": "Ongkos jemput dan antar dasar per pesanan (Rp)"
+    },
+    {
+      "kunci": "minimum_order",
+      "nilai": 15000,
+      "keterangan": "Minimum biaya cuci per pesanan (Rp)"
+    },
+    {
+      "kunci": "upah_per_tugas",
+      "nilai": 6000,
+      "keterangan": "Upah driver per tahap tugas selesai (Rp)"
+    },
+    {
+      "kunci": "batas_persetujuan_pelanggan_persen",
+      "nilai": 20,
+      "keterangan": "Batas selisih berat (%) sebelum meminta persetujuan ulang pelanggan"
+    },
+    {
+      "kunci": "toleransi_selisih_berat_persen",
+      "nilai": 10,
+      "keterangan": "Batas selisih berat driver vs mitra (%) sebelum tiket peringatan dibuat"
+    },
+    {
+      "kunci": "batas_terima_tugas_menit",
+      "nilai": 5,
+      "keterangan": "Batas waktu pesanan menunggu driver (menit) sebelum muncul peringatan merah"
+    },
+    {
+      "kunci": "batas_kedaluwarsa_status_mesin_menit",
+      "nilai": 120,
+      "keterangan": "Batas waktu pembaruan status mesin mitra (menit)"
+    },
+    {
+      "kunci": "batas_tiket_jam",
+      "nilai": 24,
+      "keterangan": "Batas waktu penyelesaian tiket masalah (jam)"
+    },
+    {
+      "kunci": "batas_refund_admin",
+      "nilai": 50000,
+      "keterangan": "Batas kompensasi maksimal yang bisa disetujui Admin (Rp)"
+    },
+    {
+      "kunci": "nomor_admin_wa",
+      "nilai": "081200000002",
+      "keterangan": "Nomor WhatsApp admin untuk bantuan pelanggan"
+    },
+    {
+      "kunci": "kebijakan_ganti_rugi",
+      "nilai": "Penggantian maksimal 10x biaya cuci atau Rp 250.000 per pesanan yang disertai bukti foto serah-terima.",
+      "keterangan": "Teks kebijakan ganti rugi yang disetujui pelanggan saat memesan"
+    }
+  ],
+  "Mitra": [
+    {
+      "id_mitra": "M0001",
+      "id_pengguna": "U0004",
+      "nama_usaha": "Laundry Bersih Kilat",
+      "alamat": "Jl. Kebon Kacang Raya No. 18, Tanah Abang, Jakarta Pusat",
+      "lat": -6.1931,
+      "lng": 106.8199,
+      "jam_buka": "00:00",
+      "jam_tutup": "23:59",
+      "kapasitas_harian_kg": 120,
+      "kapasitas_terpakai_kg": 18,
+      "status_buka": "buka",
+      "mou_status": "disetujui",
+      "aktif": "ya",
+      "bagi_hasil_persen": 15,
+      "update_terakhir": "2026-11-15 10:02:32"
+    },
+    {
+      "id_mitra": "M0002",
+      "id_pengguna": "U0007",
+      "nama_usaha": "Laundry Segar Wangi",
+      "alamat": "Jl. Bendungan Hilir No. 45, Jakarta Pusat",
+      "lat": -6.2122,
+      "lng": 106.8115,
+      "jam_buka": "00:00",
+      "jam_tutup": "23:59",
+      "kapasitas_harian_kg": 90,
+      "kapasitas_terpakai_kg": 12,
+      "status_buka": "buka",
+      "mou_status": "disetujui",
+      "aktif": "ya",
+      "bagi_hasil_persen": 15,
+      "update_terakhir": "2026-11-15 10:02:32"
+    }
+  ],
+  "Mesin": [
+    {
+      "id_mesin": "MS0001",
+      "id_mitra": "M0001",
+      "nomor": "1",
+      "status": "kosong",
+      "selesai_pada": "",
+      "estimasi_baik": "",
+      "update_terakhir": "2026-11-15 10:02:32"
+    },
+    {
+      "id_mesin": "MS0002",
+      "id_mitra": "M0001",
+      "nomor": "2",
+      "status": "jalan",
+      "selesai_pada": "2026-11-15 10:27:32",
+      "estimasi_baik": "",
+      "update_terakhir": "2026-11-15 10:02:32"
+    },
+    {
+      "id_mesin": "MS0003",
+      "id_mitra": "M0001",
+      "nomor": "3",
+      "status": "kosong",
+      "selesai_pada": "",
+      "estimasi_baik": "",
+      "update_terakhir": "2026-11-15 10:02:32"
+    },
+    {
+      "id_mesin": "MS0004",
+      "id_mitra": "M0001",
+      "nomor": "4",
+      "status": "rusak",
+      "selesai_pada": "",
+      "estimasi_baik": "besok",
+      "update_terakhir": "2026-11-15 10:02:32"
+    },
+    {
+      "id_mesin": "MS0005",
+      "id_mitra": "M0002",
+      "nomor": "1",
+      "status": "kosong",
+      "selesai_pada": "",
+      "estimasi_baik": "",
+      "update_terakhir": "2026-11-15 10:02:32"
+    },
+    {
+      "id_mesin": "MS0006",
+      "id_mitra": "M0002",
+      "nomor": "2",
+      "status": "kosong",
+      "selesai_pada": "",
+      "estimasi_baik": "",
+      "update_terakhir": "2026-11-15 10:02:32"
+    }
+  ],
+  "Driver": [
+    {
+      "id_driver": "D0001",
+      "id_pengguna": "U0003",
+      "nama": "Budi Kurir",
+      "telepon": "081200000003",
+      "kendaraan": "Motor Honda Beat",
+      "plat": "B 4321 XYZ",
+      "status_verifikasi": "terverifikasi",
+      "status_online": "online",
+      "lat_terakhir": -6.1975,
+      "lng_terakhir": 106.8211,
+      "saldo": 48000
+    },
+    {
+      "id_driver": "D0002",
+      "id_pengguna": "U0006",
+      "nama": "Andi Kurir",
+      "telepon": "081200000006",
+      "kendaraan": "Motor Yamaha NMAX",
+      "plat": "B 6789 ABC",
+      "status_verifikasi": "terverifikasi",
+      "status_online": "online",
+      "lat_terakhir": -6.205,
+      "lng_terakhir": 106.815,
+      "saldo": 24000
+    }
+  ],
+  "Pesanan": [
+    {
+      "id_pesanan": "P0001",
+      "waktu_dibuat": "2026-11-15 09:37:32",
+      "id_pelanggan": "U0005",
+      "nama_pelanggan": "Bu Sari",
+      "telepon": "081200000005",
+      "alamat_teks": "Jl. Thamrin Residence Tower B No. 12, Jakarta Pusat",
+      "patokan": "Titip di lobi resepsionis Tower B",
+      "lat": -6.1952,
+      "lng": 106.8204,
+      "layanan": "L0002",
+      "ukuran_perkiraan": "sedang",
+      "berat_perkiraan_kg": 5,
+      "berat_jemput_kg": 5.2,
+      "berat_mitra_kg": 5.2,
+      "selisih_persen": 0,
+      "jumlah_potong": "",
+      "catatan": "Pisahkan baju putih",
+      "foto_pelanggan_url": "",
+      "jendela_jemput": "Hari ini, 09.00 - 10.00",
+      "estimasi_kembali": "",
+      "id_mitra": "M0001",
+      "id_driver": "D0001",
+      "status": "Sedang dicuci",
+      "harga_perkiraan": 52000,
+      "biaya_antar": 5000,
+      "diskon": 0,
+      "total_final": "",
+      "metode_bayar": "tunai",
+      "status_bayar": "belum",
+      "kode_serah": "4821",
+      "rating": "",
+      "komentar": ""
+    },
+    {
+      "id_pesanan": "P0002",
+      "waktu_dibuat": "2026-11-15 09:52:32",
+      "id_pelanggan": "U0005",
+      "nama_pelanggan": "Bu Sari",
+      "telepon": "081200000005",
+      "alamat_teks": "Jl. Sabang No. 27, Menteng, Jakarta Pusat",
+      "patokan": "Pagar hitam sebelah toko kue",
+      "lat": -6.1865,
+      "lng": 106.8245,
+      "layanan": "L0001",
+      "ukuran_perkiraan": "kecil",
+      "berat_perkiraan_kg": 3,
+      "berat_jemput_kg": "",
+      "berat_mitra_kg": "",
+      "selisih_persen": "",
+      "jumlah_potong": "",
+      "catatan": "Jangan disetrika",
+      "foto_pelanggan_url": "",
+      "jendela_jemput": "Hari ini, 13.00 - 14.00",
+      "estimasi_kembali": "",
+      "id_mitra": "M0001",
+      "id_driver": "",
+      "status": "Dipesan",
+      "harga_perkiraan": 24000,
+      "biaya_antar": 5000,
+      "diskon": 0,
+      "total_final": "",
+      "metode_bayar": "tunai",
+      "status_bayar": "belum",
+      "kode_serah": "7394",
+      "rating": "",
+      "komentar": ""
+    },
+    {
+      "id_pesanan": "P0003",
+      "waktu_dibuat": "2026-11-15 08:02:32",
+      "id_pelanggan": "U0005",
+      "nama_pelanggan": "Bu Sari",
+      "telepon": "081200000005",
+      "alamat_teks": "Jl. Thamrin Residence Tower B No. 12, Jakarta Pusat",
+      "patokan": "Lobi Tower B",
+      "lat": -6.1952,
+      "lng": 106.8204,
+      "layanan": "L0001",
+      "ukuran_perkiraan": "sedang",
+      "berat_perkiraan_kg": 5,
+      "berat_jemput_kg": 5,
+      "berat_mitra_kg": 5,
+      "selisih_persen": 0,
+      "jumlah_potong": "",
+      "catatan": "",
+      "foto_pelanggan_url": "",
+      "jendela_jemput": "Kemarin, 15.00 - 16.00",
+      "estimasi_kembali": "",
+      "id_mitra": "M0001",
+      "id_driver": "D0001",
+      "status": "Selesai",
+      "harga_perkiraan": 40000,
+      "biaya_antar": 5000,
+      "diskon": 0,
+      "total_final": 45000,
+      "metode_bayar": "tunai",
+      "status_bayar": "tunai_di_driver",
+      "kode_serah": "1902",
+      "rating": 5,
+      "komentar": "Cepat, bersih, dan wangi!"
+    }
+  ],
+  "Tugas": [
+    {
+      "id_tugas": "T0001",
+      "id_pesanan": "P0002",
+      "jenis": "jemput",
+      "id_driver": "",
+      "status": "baru",
+      "upah": 6000,
+      "dibuat": "2026-11-15 09:52:32",
+      "diterima": "",
+      "selesai": ""
+    }
+  ],
+  "BuktiFoto": [],
+  "Tiket": [
+    {
+      "id_tiket": "K0001",
+      "id_pesanan": "P0001",
+      "pelapor": "U0005",
+      "kategori": "catatan_khusus",
+      "deskripsi": "Mohon pastikan kemeja putih dipisah dari pakaian gelap agar tidak luntur.",
+      "foto_url": "",
+      "status": "diproses",
+      "penanggung_jawab": "Admin Operasional",
+      "batas_waktu": "2026-11-16 10:02:32",
+      "kompensasi": "",
+      "dibuat": "2026-11-15 09:37:32",
+      "selesai": ""
+    }
+  ],
+  "Pembayaran": [
+    {
+      "id_bayar": "Y0001",
+      "id_pesanan": "P0003",
+      "metode": "tunai",
+      "jumlah": 45000,
+      "status": "tunai_di_driver",
+      "waktu": "2026-11-15 09:02:32"
+    }
+  ],
+  "Promo": [],
+  "Log": [
+    {
+      "waktu": "2026-11-15 10:02:32",
+      "pengguna": "U0001",
+      "aksi": "seed",
+      "tabel": "Sistem",
+      "id_baris": "INIT",
+      "nilai_sebelum": "",
+      "nilai_sesudah": "Data awal dimuat"
+    }
+  ],
+  "Sesi": {
+    "92d57756-9879-468e-855b-7dae81eea00b": {
+      "user": {
+        "id": "U0005",
+        "nama": "Bu Sari",
+        "peran": "pelanggan",
+        "telepon": "081200000005"
+      },
+      "exp": 1794733360445
+    }
+  },
+  "FotoStore": {}
+}
