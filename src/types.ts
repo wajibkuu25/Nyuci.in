@@ -1,5 +1,7 @@
 export type Peran = 'pelanggan' | 'driver' | 'mitra' | 'admin' | 'superadmin';
 
+export type MetodeBayar = 'tunai' | 'qris' | 'ewallet' | 'va';
+
 export interface User {
   id: string;
   nama: string;
@@ -21,6 +23,12 @@ export interface InfoPublik {
   nomor_admin_wa: string;
   biaya_jemput_antar_dasar: number;
   minimum_order: number;
+  wilayah_terbatas_aktif: boolean;
+  wilayah_nama: string;
+  wilayah_pusat_lat: number;
+  wilayah_pusat_lng: number;
+  wilayah_radius_km: number;
+  wilayah_kecamatan_diizinkan: string[];
 }
 
 export interface MitraInfo {
@@ -40,6 +48,7 @@ export interface MitraFull extends MitraInfo {
   status_buka: 'buka' | 'tutup' | 'tidak_diketahui';
   mou_status: string;
   aktif: string;
+  bagi_hasil_persen?: number;
   update_terakhir: string;
 }
 
@@ -95,6 +104,8 @@ export interface Pesanan {
   total_final?: number | string;
   metode_bayar: string;
   status_bayar: string;
+  referensi_bayar?: string;
+  waktu_lunas?: string;
   kode_serah?: string;
   rating?: number | string;
   komentar?: string;
@@ -162,4 +173,68 @@ export interface Laporan {
   pendapatan_selesai: number;
   rata_rating: number | null;
   tiket_terbuka: number;
+}
+
+export interface TagihanDigital {
+  id_bayar: string;
+  id_pesanan: string;
+  metode: MetodeBayar;
+  kanal: string;
+  jumlah: number;
+  kode_bayar: string;
+  qr_payload: string;
+  status: 'menunggu' | 'lunas';
+  batas_waktu: string;
+  referensi?: string;
+  waktu_lunas?: string;
+}
+
+export interface AnalisaPendapatan {
+  periode: 'semua' | '7hari' | 'hari_ini';
+  ringkasan: {
+    total_pendapatan_kotor: number;
+    pendapatan_cuci: number;
+    pendapatan_antar: number;
+    estimasi_komisi_platform: number;
+    hak_mitra_bersih: number;
+    total_upah_driver: number;
+    rata_rata_nilai_pesanan: number;
+    jumlah_pesanan_pendapatan: number;
+    pipeline_berjalan: number;
+    total_lunas_digital: number;
+    total_tunai: number;
+  };
+  per_metode: Array<{
+    metode: string;
+    label: string;
+    jumlah_transaksi: number;
+    total: number;
+    lunas: number;
+  }>;
+  per_layanan: Array<{
+    id_layanan: string;
+    nama: string;
+    satuan: string;
+    jumlah_pesanan: number;
+    total_unit: number;
+    pendapatan: number;
+    persen: number;
+  }>;
+  per_mitra: Array<{
+    id_mitra: string;
+    nama_usaha: string;
+    jumlah_pesanan: number;
+    pendapatan_cuci: number;
+    bagi_hasil_persen: number;
+    komisi_platform: number;
+    hak_mitra: number;
+  }>;
+  tren_harian: Array<{
+    tanggal: string;
+    label: string;
+    jumlah_pesanan: number;
+    pendapatan: number;
+    digital: number;
+    tunai: number;
+  }>;
 }

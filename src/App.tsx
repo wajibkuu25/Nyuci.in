@@ -7,7 +7,17 @@ import { MitraView } from './components/MitraView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ServerModal } from './components/ServerModal';
 import { TopBar } from './components/TopBar';
-import { callApi, DEFAULT_LOCAL_API } from './lib/api';
+import {
+  callApi,
+  DEFAULT_LOCAL_API,
+  DEFAULT_WILAYAH_LAT,
+  DEFAULT_WILAYAH_LNG,
+  deploymentIdToExecUrl,
+} from './lib/api';
+import {
+  buildStatusNotificationPayload,
+  sendServiceWorkerNotification,
+} from './lib/notifications';
 import type {
   Driver,
   InfoPublik,
@@ -46,7 +56,9 @@ function removeStorage(key: string): void {
 }
 
 export default function App() {
-  const [apiUrl, setApiUrl] = useState<string>(() => readStorage('lt_api') || DEFAULT_LOCAL_API);
+  const [apiUrl, setApiUrl] = useState<string>(() =>
+    deploymentIdToExecUrl(readStorage('lt_api') || DEFAULT_LOCAL_API),
+  );
   const [mapsKey, setMapsKey] = useState<string>(() => readStorage('lt_mapskey'));
   const [token, setToken] = useState<string>(() => readStorage('lt_token'));
   const [user, setUser] = useState<User | null>(() => {
@@ -68,8 +80,14 @@ export default function App() {
   const [infoPublik, setInfoPublik] = useState<InfoPublik>({
     kebijakan_ganti_rugi: '',
     nomor_admin_wa: '',
-    biaya_jemput_antar_dasar: 0,
-    minimum_order: 0,
+    biaya_jemput_antar_dasar: 5000,
+    minimum_order: 15000,
+    wilayah_terbatas_aktif: true,
+    wilayah_nama: 'Surabaya Utara (Fokus Kec. Semampir)',
+    wilayah_pusat_lat: DEFAULT_WILAYAH_LAT,
+    wilayah_pusat_lng: DEFAULT_WILAYAH_LNG,
+    wilayah_radius_km: 3.5,
+    wilayah_kecamatan_diizinkan: ['Semampir'],
   });
   const [pelPesanan, setPelPesanan] = useState<Pesanan[]>([]);
   const [drvData, setDrvData] = useState<{
@@ -94,6 +112,7 @@ export default function App() {
   });
 
   const toastTimerRef = useRef<number | undefined>(undefined);
+  const prevPelStatusRef = useRef<Record<string, string>>({});
 
   const showToast = useCallback((text: string, bad = false) => {
     setToastMsg({ text, bad });
@@ -101,9 +120,29 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 3800);
   }, []);
 
+  const syncCustomerStatuses = useCallback(
+    (list: Pesanan[], notifyOnChange: boolean) => {
+      const nextMap: Record<string, string> = {};
+      for (const order of list) {
+        const prevStatus = prevPelStatusRef.current[order.id_pesanan];
+        nextMap[order.id_pesanan] = order.status;
+        if (notifyOnChange && prevStatus && prevStatus !== order.status) {
+          const payload = buildStatusNotificationPayload(order.id_pesanan, order.status);
+          if (payload) {
+            void sendServiceWorkerNotification({ ...payload, url: '/' });
+            showToast(payload.title);
+          }
+        }
+      }
+      prevPelStatusRef.current = nextMap;
+    },
+    [showToast],
+  );
+
   const clearSession = useCallback(() => {
     setToken('');
     setUser(null);
+    prevPelStatusRef.current = {};
     removeStorage('lt_token');
     removeStorage('lt_user');
   }, []);
@@ -126,6 +165,7 @@ export default function App() {
       const p = user.peran;
       if (p === 'pelanggan') {
         const list = await runApi<Pesanan[]>('pesanan_saya', {}, silent);
+        syncCustomerStatuses(list, true);
         setPelPesanan(list);
       } else if (p === 'driver') {
         const d = await runApi<{ drv: Driver; tersedia: TugasTersedia[]; saya: Pesanan[] }>(
@@ -150,7 +190,7 @@ export default function App() {
         setAdminData(a);
       }
     },
-    [user, token, runApi],
+    [user, token, runApi, syncCustomerStatuses],
   );
 
   const bootstrapSession = useCallback(
@@ -166,6 +206,7 @@ export default function App() {
         const inf = await callWithTok<InfoPublik>('info_publik');
         setInfoPublik(inf);
         const list = await callWithTok<Pesanan[]>('pesanan_saya');
+        syncCustomerStatuses(list, false);
         setPelPesanan(list);
       } else if (u.peran === 'driver') {
         const d = await callWithTok<{ drv: Driver; tersedia: TugasTersedia[]; saya: Pesanan[] }>(
@@ -188,8 +229,21 @@ export default function App() {
         setAdminData(a);
       }
     },
-    [apiUrl, clearSession],
+    [apiUrl, clearSession, syncCustomerStatuses],
   );
+
+  // Load public coverage rules even before login & whenever apiUrl changes
+  useEffect(() => {
+    let cancelled = false;
+    void callApi<InfoPublik>(apiUrl, '', 'info_publik', {})
+      .then((inf) => {
+        if (!cancelled && inf) setInfoPublik(inf);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [apiUrl]);
 
   // Initial session hydration if token is already in localStorage
   useEffect(() => {
@@ -250,12 +304,18 @@ export default function App() {
     }
   };
 
-  const handleRegister = async (nama: string, telepon: string, kodeAkses: string) => {
+  const handleRegister = async (
+    nama: string,
+    telepon: string,
+    kodeAkses: string,
+    kecamatan?: string,
+  ) => {
     try {
       const res = await runApi<{ token: string; pengguna: User }>('daftar', {
         nama,
         telepon,
         kode_akses: kodeAkses,
+        kecamatan,
       });
       writeStorage('lt_token', res.token);
       writeStorage('lt_user', JSON.stringify(res.pengguna));
@@ -286,10 +346,14 @@ export default function App() {
     showToast('Pengaturan server tersimpan');
   };
 
-  const handleToggleMudah = (val: boolean) => {
+  const handleToggleMudah = useCallback((val: boolean) => {
     setMudah(val);
     writeStorage('lt_mudah', val ? '1' : '0');
-  };
+  }, []);
+
+  const handleRefresh = useCallback(() => refreshRoleData(false), [refreshRoleData]);
+  const handleOpenServer = useCallback(() => setServerModalOpen(true), []);
+  const handleCloseServer = useCallback(() => setServerModalOpen(false), []);
 
   const isLocalApi = apiUrl === DEFAULT_LOCAL_API || apiUrl.startsWith('/');
 
@@ -298,16 +362,17 @@ export default function App() {
       <TopBar
         user={user}
         apiModeLabel={isLocalApi ? 'Server Lokal' : 'Server Apps Script'}
-        onOpenServer={() => setServerModalOpen(true)}
+        onOpenServer={handleOpenServer}
         onLogout={handleLogout}
       />
 
       <main>
         {!token || !user ? (
           <LoginView
+            info={infoPublik}
             onLogin={handleLogin}
             onRegister={handleRegister}
-            onOpenServer={() => setServerModalOpen(true)}
+            onOpenServer={handleOpenServer}
             busy={busyCount > 0}
             isLocalApi={isLocalApi}
           />
@@ -319,8 +384,8 @@ export default function App() {
             mapsKey={mapsKey}
             mudah={mudah}
             onToggleMudah={handleToggleMudah}
-            onApi={(aksi, data) => runApi(aksi, data)}
-            onRefresh={() => refreshRoleData(false)}
+            onApi={runApi}
+            onRefresh={handleRefresh}
             onToast={showToast}
             onWizardActiveChange={setWizardActive}
           />
@@ -329,8 +394,8 @@ export default function App() {
             drv={drvData.drv}
             tersedia={drvData.tersedia}
             saya={drvData.saya}
-            onApi={(aksi, data) => runApi(aksi, data)}
-            onRefresh={() => refreshRoleData(false)}
+            onApi={runApi}
+            onRefresh={handleRefresh}
             onToast={showToast}
           />
         ) : user.peran === 'mitra' && mitraData.mit ? (
@@ -340,20 +405,22 @@ export default function App() {
             sisaKapasitasKg={mitraData.mit.sisa_kapasitas_kg}
             masuk={mitraData.masuk}
             layanan={layanan}
-            onApi={(aksi, data) => runApi(aksi, data)}
-            onRefresh={() => refreshRoleData(false)}
+            onApi={runApi}
+            onRefresh={handleRefresh}
             onToast={showToast}
           />
         ) : user.peran === 'admin' || user.peran === 'superadmin' ? (
           <AdminView
             isSuperAdmin={user.peran === 'superadmin'}
+            info={infoPublik}
+            onInfoUpdated={setInfoPublik}
             papan={adminData.papan}
             tiket={adminData.tiket}
             kap={adminData.kap}
             drivers={adminData.drivers}
             layanan={layanan}
-            onApi={(aksi, data) => runApi(aksi, data)}
-            onRefresh={() => refreshRoleData(false)}
+            onApi={runApi}
+            onRefresh={handleRefresh}
             onToast={showToast}
           />
         ) : (
@@ -367,7 +434,7 @@ export default function App() {
         open={serverModalOpen}
         apiUrl={apiUrl}
         mapsKey={mapsKey}
-        onClose={() => setServerModalOpen(false)}
+        onClose={handleCloseServer}
         onSave={handleSaveServer}
       />
 

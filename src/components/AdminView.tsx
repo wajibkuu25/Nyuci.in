@@ -1,8 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Plus, ShieldCheck } from 'lucide-react';
-import { formatRp, petaLihatUrl, STATUS_LABEL } from '../lib/api';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CreditCard,
+  Download,
+  Lock,
+  MapPin,
+  Plus,
+  ShieldCheck,
+  Unlock,
+  Upload,
+} from 'lucide-react';
+import {
+  DEFAULT_WILAYAH_LAT,
+  DEFAULT_WILAYAH_LNG,
+  formatRp,
+  jarakKm,
+  petaLihatUrl,
+  STATUS_LABEL,
+  SURABAYA_UTARA_KECAMATAN,
+} from '../lib/api';
 import type {
   Driver,
+  InfoPublik,
   Laporan,
   Layanan,
   Mesin,
@@ -13,10 +33,13 @@ import type {
   PesananDetail,
   Tiket,
 } from '../types';
+import { RevenueAnalyticsPanel } from './RevenueAnalyticsPanel';
 import { BottomSheetModal, HintBox, StatusLabel } from './UiPrimitives';
 
 interface AdminViewProps {
   isSuperAdmin: boolean;
+  info: InfoPublik;
+  onInfoUpdated: (next: InfoPublik) => void;
   papan: { pesanan: Pesanan[]; peringatan: Peringatan[] };
   tiket: Tiket[];
   kap: { mitra: MitraFull[]; mesin: Mesin[] };
@@ -27,10 +50,21 @@ interface AdminViewProps {
   onToast: (msg: string, bad?: boolean) => void;
 }
 
-type AdmTab = 'perhatian' | 'pesanan' | 'tiket' | 'mitra' | 'baru' | 'laporan' | 'atur';
+type AdmTab =
+  | 'perhatian'
+  | 'pesanan'
+  | 'tiket'
+  | 'mitra'
+  | 'baru'
+  | 'analisa'
+  | 'wilayah'
+  | 'laporan'
+  | 'atur';
 
 export const AdminView: React.FC<AdminViewProps> = ({
   isSuperAdmin,
+  info,
+  onInfoUpdated,
   papan,
   tiket,
   kap,
@@ -65,35 +99,85 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [orderNama, setOrderNama] = useState('');
   const [orderAlamat, setOrderAlamat] = useState('');
   const [orderPatokan, setOrderPatokan] = useState('');
-  const [orderKoord, setOrderKoord] = useState('-6.1952, 106.8204');
+  const [orderKoord, setOrderKoord] = useState(`${DEFAULT_WILAYAH_LAT}, ${DEFAULT_WILAYAH_LNG}`);
   const [orderLay, setOrderLay] = useState(layanan[0]?.id_layanan || '');
   const [orderBerat, setOrderBerat] = useState('');
+
+  // Superadmin coverage control state
+  const [wilayahAktif, setWilayahAktif] = useState<boolean>(info.wilayah_terbatas_aktif);
+  const [wilayahNama, setWilayahNama] = useState<string>(info.wilayah_nama);
+  const [wilayahLat, setWilayahLat] = useState<string>(String(info.wilayah_pusat_lat));
+  const [wilayahLng, setWilayahLng] = useState<string>(String(info.wilayah_pusat_lng));
+  const [wilayahRadius, setWilayahRadius] = useState<string>(String(info.wilayah_radius_km));
+  const [wilayahSelectedKec, setWilayahSelectedKec] = useState<string[]>(
+    info.wilayah_kecamatan_diizinkan.filter((k) =>
+      (SURABAYA_UTARA_KECAMATAN as readonly string[]).includes(k),
+    ),
+  );
+  const [wilayahExtraKec, setWilayahExtraKec] = useState<string>(
+    info.wilayah_kecamatan_diizinkan
+      .filter((k) => !(SURABAYA_UTARA_KECAMATAN as readonly string[]).includes(k))
+      .join(', '),
+  );
+  const [wilayahSaving, setWilayahSaving] = useState(false);
 
   // Superadmin edit modals
   const [layModal, setLayModal] = useState<Partial<Layanan> | null>(null);
   const [pgModal, setPgModal] = useState<PengaturanItem | null>(null);
   const [pgNilai, setPgNilai] = useState('');
 
+  const onApiRef = useRef(onApi);
+  onApiRef.current = onApi;
+
   useEffect(() => {
     if (!orderLay && layanan[0]) setOrderLay(layanan[0].id_layanan);
   }, [layanan, orderLay]);
 
   useEffect(() => {
+    setWilayahAktif(info.wilayah_terbatas_aktif);
+    setWilayahNama(info.wilayah_nama);
+    setWilayahLat(String(info.wilayah_pusat_lat));
+    setWilayahLng(String(info.wilayah_pusat_lng));
+    setWilayahRadius(String(info.wilayah_radius_km));
+    setWilayahSelectedKec(
+      info.wilayah_kecamatan_diizinkan.filter((k) =>
+        (SURABAYA_UTARA_KECAMATAN as readonly string[]).includes(k),
+      ),
+    );
+    setWilayahExtraKec(
+      info.wilayah_kecamatan_diizinkan
+        .filter((k) => !(SURABAYA_UTARA_KECAMATAN as readonly string[]).includes(k))
+        .join(', '),
+    );
+  }, [info]);
+
+  useEffect(() => {
     if (!isSuperAdmin) return;
+    let cancelled = false;
     if (tab === 'laporan') {
-      void onApi<Laporan>('super_laporan').then(setLaporan).catch(() => {});
+      void onApiRef
+        .current<Laporan>('super_laporan')
+        .then((res) => {
+          if (!cancelled) setLaporan(res);
+        })
+        .catch(() => {});
     } else if (tab === 'atur') {
       void Promise.all([
-        onApi<Layanan[]>('super_daftar', { tab: 'Layanan' }),
-        onApi<PengaturanItem[]>('super_daftar', { tab: 'Pengaturan' }),
+        onApiRef.current<Layanan[]>('super_daftar', { tab: 'Layanan' }),
+        onApiRef.current<PengaturanItem[]>('super_daftar', { tab: 'Pengaturan' }),
       ])
         .then(([l, p]) => {
-          setLayananAll(l);
-          setPengaturan(p);
+          if (!cancelled) {
+            setLayananAll(l);
+            setPengaturan(p);
+          }
         })
         .catch(() => {});
     }
-  }, [tab, isSuperAdmin, onApi]);
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, isSuperAdmin]);
 
   const namaLayanan = (id: string) =>
     layanan.find((x) => String(x.id_layanan) === String(id))?.nama || id;
@@ -175,6 +259,52 @@ export const AdminView: React.FC<AdminViewProps> = ({
     }
   };
 
+  const handleConfirmDigitalPay = async (p: Pesanan) => {
+    try {
+      const metode = p.metode_bayar && p.metode_bayar !== 'tunai' ? p.metode_bayar : 'qris';
+      await onApi('pembayaran_konfirmasi', {
+        id_pesanan: p.id_pesanan,
+        metode,
+        kanal: metode.toUpperCase(),
+      });
+      onToast(`Pembayaran ${p.id_pesanan} ditandai lunas`);
+      await openDetail(p.id_pesanan);
+      await onRefresh();
+    } catch (e) {
+      onToast(e instanceof Error ? e.message : 'Gagal mengonfirmasi pembayaran', true);
+    }
+  };
+
+  const handleExportSheetCsv = async () => {
+    try {
+      const res = await onApi<{ csv: string; jumlah: number }>('pesanan_ekspor_sheet');
+      const blob = new Blob([res.csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Database_nyuci_in_Pesanan.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      onToast(`CSV Sheet Pesanan (${res.jumlah} baris) diunduh`);
+    } catch (e) {
+      onToast(e instanceof Error ? e.message : 'Gagal mengekspor CSV', true);
+    }
+  };
+
+  const handleImportSheetCsv = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const csv = await file.text();
+      const res = await onApi<{ inserted: number; updated: number }>('pesanan_impor_sheet', { csv });
+      onToast(`Impor Sheet selesai: ${res.inserted} baru, ${res.updated} diperbarui`);
+      await onRefresh();
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Gagal mengimpor CSV', true);
+    }
+  };
+
   const submitTiket = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tiketModal) return;
@@ -197,7 +327,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
     e.preventDefault();
     const parts = orderKoord.split(/[,;\s]+/).filter(Boolean);
     if (parts.length < 2 || Number.isNaN(Number(parts[0])) || Number.isNaN(Number(parts[1]))) {
-      onToast('Koordinat tidak valid. Contoh: -6.1952, 106.8204', true);
+      onToast(`Koordinat tidak valid. Contoh: ${DEFAULT_WILAYAH_LAT}, ${DEFAULT_WILAYAH_LNG}`, true);
       return;
     }
     const lay = layanan.find((l) => l.id_layanan === orderLay);
@@ -268,6 +398,76 @@ export const AdminView: React.FC<AdminViewProps> = ({
     }
   };
 
+  const applyWilayahPreset = (preset: 'semampir' | 'surabaya_utara' | 'semua') => {
+    if (preset === 'semampir') {
+      setWilayahAktif(true);
+      setWilayahNama('Surabaya Utara (Fokus Kec. Semampir)');
+      setWilayahLat('-7.2325');
+      setWilayahLng('112.7485');
+      setWilayahRadius('3.5');
+      setWilayahSelectedKec(['Semampir']);
+      setWilayahExtraKec('');
+    } else if (preset === 'surabaya_utara') {
+      setWilayahAktif(true);
+      setWilayahNama('Surabaya Utara (Semua Kecamatan)');
+      setWilayahLat('-7.2290');
+      setWilayahLng('112.7510');
+      setWilayahRadius('6.5');
+      setWilayahSelectedKec([...SURABAYA_UTARA_KECAMATAN]);
+      setWilayahExtraKec('');
+    } else {
+      setWilayahAktif(false);
+      setWilayahNama('Seluruh Wilayah Surabaya & Sekitarnya');
+    }
+  };
+
+  const handleToggleKec = (kec: string) => {
+    setWilayahSelectedKec((prev) =>
+      prev.includes(kec) ? prev.filter((x) => x !== kec) : [...prev, kec],
+    );
+  };
+
+  const handleSaveWilayah = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const extraList = wilayahExtraKec
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const combinedKec = Array.from(new Set([...wilayahSelectedKec, ...extraList]));
+    if (wilayahAktif && combinedKec.length === 0) {
+      onToast('Pilih minimal satu kecamatan yang diizinkan.', true);
+      return;
+    }
+    const latNum = Number(wilayahLat);
+    const lngNum = Number(wilayahLng);
+    const radNum = Number(wilayahRadius);
+    if (Number.isNaN(latNum) || Number.isNaN(lngNum) || Number.isNaN(radNum) || radNum <= 0) {
+      onToast('Koordinat pusat dan radius (km) harus berupa angka valid.', true);
+      return;
+    }
+    setWilayahSaving(true);
+    try {
+      const updatedInfo = await onApi<InfoPublik>('super_wilayah_set', {
+        wilayah_terbatas_aktif: wilayahAktif,
+        wilayah_nama: wilayahNama.trim() || 'Surabaya Utara (Fokus Kec. Semampir)',
+        wilayah_pusat_lat: latNum,
+        wilayah_pusat_lng: lngNum,
+        wilayah_radius_km: radNum,
+        wilayah_kecamatan_diizinkan: combinedKec,
+      });
+      onInfoUpdated(updatedInfo);
+      onToast(
+        updatedInfo.wilayah_terbatas_aktif
+          ? `Jangkauan wilayah dikunci ke ${updatedInfo.wilayah_nama}`
+          : 'Pembatasan wilayah dinonaktifkan — semua wilayah dibuka',
+      );
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Gagal memperbarui kendali wilayah', true);
+    } finally {
+      setWilayahSaving(false);
+    }
+  };
+
   const tabs: Array<[AdmTab, string]> = [
     ['perhatian', `Butuh Perhatian (${papan.peringatan.length})`],
     ['pesanan', `Pesanan (${papan.pesanan.length})`],
@@ -276,7 +476,12 @@ export const AdminView: React.FC<AdminViewProps> = ({
     ['baru', 'Pesan untuk Pelanggan'],
   ];
   if (isSuperAdmin) {
-    tabs.push(['laporan', 'Laporan'], ['atur', 'Pengaturan']);
+    tabs.push(
+      ['wilayah', 'Kendali Wilayah'],
+      ['analisa', 'Analisa Pendapatan'],
+      ['laporan', 'Laporan'],
+      ['atur', 'Pengaturan'],
+    );
   }
 
   const activeCount = papan.pesanan.filter((p) => !['Selesai', 'Dibatalkan'].includes(p.status)).length;
@@ -381,19 +586,41 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
       {tab === 'pesanan' && (
         <div className="space-y-4">
-          <div className="max-w-xs">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border-2 border-[#d5e2e6] bg-white px-3.5 py-2 text-sm font-semibold"
-            >
-              <option value="">Semua Status</option>
-              {Object.entries(STATUS_LABEL).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="w-full max-w-xs">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="min-h-[44px] w-full rounded-xl border-2 border-[#d5e2e6] bg-white px-3.5 py-2 text-sm font-semibold"
+              >
+                <option value="">Semua Status</option>
+                {Object.entries(STATUS_LABEL).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportSheetCsv}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#0b6e8a] bg-white px-3 py-1.5 text-xs font-bold text-[#0b6e8a] hover:bg-[#e3f3f7] whitespace-nowrap cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Ekspor CSV Sheet</span>
+              </button>
+              <label className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#d5e2e6] bg-white px-3 py-1.5 text-xs font-bold text-[#17252a] hover:border-[#0b6e8a] whitespace-nowrap cursor-pointer">
+                <Upload className="h-3.5 w-3.5 text-[#0b6e8a]" />
+                <span>Impor CSV Sheet</span>
+                <input
+                  type="file"
+                  accept=".csv,.in,text/csv,text/plain"
+                  onChange={handleImportSheetCsv}
+                  className="hidden"
+                />
+              </label>
+            </div>
           </div>
 
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -414,6 +641,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   <p className="text-sm text-[#5c6f76]">{p.alamat_teks}</p>
                   <p className="font-mono-num text-xs text-[#5c6f76]">
                     Mitra: {p.id_mitra || '-'} · Driver: {p.id_driver || '-'}
+                  </p>
+                  <p className="text-xs font-semibold">
+                    <span className="uppercase text-[#5c6f76]">{p.metode_bayar || 'tunai'}</span>
+                    <span className="mx-1.5 text-[#5c6f76]" aria-hidden="true">·</span>
+                    <span className={p.status_bayar === 'lunas' ? 'text-[#1a8f4a]' : 'text-[#b27700]'}>
+                      {p.status_bayar === 'lunas' ? 'Lunas' : 'Belum lunas'}
+                    </span>
                   </p>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-[#d5e2e6] pt-3">
@@ -670,6 +904,279 @@ export const AdminView: React.FC<AdminViewProps> = ({
         </div>
       )}
 
+      {tab === 'wilayah' && isSuperAdmin && (
+        <div className="space-y-6">
+          <div
+            className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 ${
+              info.wilayah_terbatas_aktif
+                ? 'border-[#b8dce6] bg-[#e3f3f7]/80'
+                : 'border-[#bde6cc] bg-[#e4f5ea]/80'
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              {info.wilayah_terbatas_aktif ? (
+                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#0a5568]" />
+              ) : (
+                <Unlock className="mt-0.5 h-5 w-5 shrink-0 text-[#1a8f4a]" />
+              )}
+              <div>
+                <div className="text-base font-bold text-[#17252a]">
+                  {info.wilayah_terbatas_aktif
+                    ? `Jangkauan Terbatas Aktif: ${info.wilayah_nama}`
+                    : 'Jangkauan Wilayah Terbuka Penuh'}
+                </div>
+                <p className="mt-0.5 text-sm text-[#5c6f76]">
+                  {info.wilayah_terbatas_aktif
+                    ? `Hanya melayani Kecamatan ${info.wilayah_kecamatan_diizinkan.join(', ')} dalam radius ${info.wilayah_radius_km} km dari titik (${info.wilayah_pusat_lat}, ${info.wilayah_pusat_lng}). Wilayah lain otomatis ditolak saat daftar atau memesan.`
+                    : 'Seluruh wilayah dapat mendaftar dan memesan layanan tanpa pembatasan geofence.'}
+                </p>
+              </div>
+            </div>
+            <span
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold uppercase ${
+                info.wilayah_terbatas_aktif
+                  ? 'bg-[#0b6e8a] text-white'
+                  : 'bg-[#1a8f4a] text-white'
+              }`}
+            >
+              {info.wilayah_terbatas_aktif ? 'Mode Terbatas' : 'Semua Wilayah'}
+            </span>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            <form
+              onSubmit={handleSaveWilayah}
+              className="space-y-5 rounded-2xl border border-[#d5e2e6] bg-white p-5 sm:p-6 lg:col-span-7"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-[#17252a]">
+                  Pengaturan Zona Layanan (Super Admin)
+                </h2>
+                <span className="text-xs font-semibold text-[#0b6e8a]">Kendali Penuh</span>
+              </div>
+
+              <div>
+                <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#5c6f76]">
+                  Preset Cepat
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => applyWilayahPreset('semampir')}
+                    className="min-h-[40px] rounded-xl border-2 border-[#0b6e8a] bg-[#e3f3f7] px-3.5 py-1.5 text-xs font-bold text-[#0a5568] hover:bg-[#d1ebf2] cursor-pointer"
+                  >
+                    Khusus Kec. Semampir (3.5 km)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyWilayahPreset('surabaya_utara')}
+                    className="min-h-[40px] rounded-xl border border-[#d5e2e6] bg-white px-3.5 py-1.5 text-xs font-bold text-[#17252a] hover:border-[#0b6e8a] cursor-pointer"
+                  >
+                    Seluruh Surabaya Utara (6.5 km)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyWilayahPreset('semua')}
+                    className="min-h-[40px] rounded-xl border border-[#d5e2e6] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1a8f4a] hover:border-[#1a8f4a] cursor-pointer"
+                  >
+                    Buka Semua Wilayah
+                  </button>
+                </div>
+              </div>
+
+              <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-4 rounded-xl border border-[#d5e2e6] bg-[#f3f7f8]/70 px-4 py-3">
+                <div>
+                  <div className="text-sm font-bold text-[#17252a]">
+                    Aktifkan Pembatasan Jangkauan Wilayah
+                  </div>
+                  <div className="text-xs text-[#5c6f76]">
+                    Jika aktif, pesanan & pendaftaran pelanggan baru di luar kecamatan/radius akan ditolak.
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={wilayahAktif}
+                  onChange={(e) => setWilayahAktif(e.target.checked)}
+                  className="h-5 w-5 shrink-0 accent-[#0b6e8a]"
+                />
+              </label>
+
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-[#17252a]">
+                  Label Wilayah Layanan
+                </label>
+                <input
+                  type="text"
+                  value={wilayahNama}
+                  onChange={(e) => setWilayahNama(e.target.value)}
+                  placeholder="Surabaya Utara (Fokus Kec. Semampir)"
+                  className="min-h-[44px] w-full rounded-xl border-2 border-[#d5e2e6] px-3 py-2 text-sm"
+                  required
+                />
+              </div>
+
+              <div>
+                <div className="mb-2 text-sm font-semibold text-[#17252a]">
+                  Kecamatan Surabaya Utara yang Dibuka
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {SURABAYA_UTARA_KECAMATAN.map((kec) => {
+                    const checked = wilayahSelectedKec.includes(kec);
+                    return (
+                      <label
+                        key={kec}
+                        className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm font-semibold transition-colors ${
+                          checked
+                            ? 'border-[#0b6e8a] bg-[#e3f3f7] text-[#0a5568]'
+                            : 'border-[#d5e2e6] bg-white text-[#5c6f76]'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handleToggleKec(kec)}
+                          className="h-4 w-4 accent-[#0b6e8a]"
+                        />
+                        <span>{kec}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-[#17252a]">
+                  Kecamatan Tambahan Saat Ekspansi (opsional, pisahkan koma)
+                </label>
+                <input
+                  type="text"
+                  value={wilayahExtraKec}
+                  onChange={(e) => setWilayahExtraKec(e.target.value)}
+                  placeholder="Contoh: Bubutan, Genteng"
+                  className="min-h-[44px] w-full rounded-xl border-2 border-[#d5e2e6] px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#5c6f76]">
+                    Latitude Pusat
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={wilayahLat}
+                    onChange={(e) => setWilayahLat(e.target.value)}
+                    className="font-mono-num min-h-[44px] w-full rounded-xl border-2 border-[#d5e2e6] px-3 py-2 text-sm"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#5c6f76]">
+                    Longitude Pusat
+                  </label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={wilayahLng}
+                    onChange={(e) => setWilayahLng(e.target.value)}
+                    className="font-mono-num min-h-[44px] w-full rounded-xl border-2 border-[#d5e2e6] px-3 py-2 text-sm"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#5c6f76]">
+                    Radius Maksimal (km)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0.5"
+                    value={wilayahRadius}
+                    onChange={(e) => setWilayahRadius(e.target.value)}
+                    className="font-mono-num min-h-[44px] w-full rounded-xl border-2 border-[#d5e2e6] px-3 py-2 text-sm"
+                    required
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={wilayahSaving}
+                className="min-h-[48px] w-full rounded-xl bg-[#0b6e8a] px-4 py-2.5 text-base font-bold text-white hover:bg-[#095a71] disabled:opacity-50 cursor-pointer"
+              >
+                {wilayahSaving ? 'Menyimpan Kebijakan Wilayah...' : 'Simpan Kebijakan Wilayah'}
+              </button>
+            </form>
+
+            <div className="space-y-4 rounded-2xl border border-[#d5e2e6] bg-white p-5 sm:p-6 lg:col-span-5">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-5 w-5 text-[#0b6e8a]" />
+                <h3 className="text-base font-bold text-[#17252a]">
+                  Cakupan Mitra Terhadap Titik Pusat
+                </h3>
+              </div>
+              <p className="text-xs text-[#5c6f76]">
+                Memastikan laundry mitra berada di dalam radius{' '}
+                <strong className="font-mono-num">{wilayahRadius || info.wilayah_radius_km} km</strong>{' '}
+                dari titik pusat ({wilayahLat}, {wilayahLng}).
+              </p>
+              <div className="space-y-2.5">
+                {kap.mitra.map((m) => {
+                  const jarak = jarakKm(
+                    Number(wilayahLat) || DEFAULT_WILAYAH_LAT,
+                    Number(wilayahLng) || DEFAULT_WILAYAH_LNG,
+                    Number(m.lat),
+                    Number(m.lng),
+                  );
+                  const limit = Number(wilayahRadius) || 3.5;
+                  const inZone = !wilayahAktif || jarak <= limit;
+                  return (
+                    <div
+                      key={m.id_mitra}
+                      className="rounded-xl border border-[#d5e2e6] bg-[#f3f7f8]/60 p-3.5 space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-[#17252a]">{m.nama_usaha}</span>
+                        <span
+                          className={`rounded-lg px-2 py-0.5 text-xs font-bold ${
+                            inZone
+                              ? 'bg-[#e4f5ea] text-[#1a8f4a]'
+                              : 'bg-[#fde8e6] text-[#c0392b]'
+                          }`}
+                        >
+                          {inZone ? 'Dalam Jangkauan' : 'Di Luar Radius'}
+                        </span>
+                      </div>
+                      <div className="text-xs text-[#5c6f76]">{m.alamat}</div>
+                      <div className="font-mono-num text-xs text-[#0b6e8a]">
+                        Jarak dari pusat: {jarak.toFixed(2)} km
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <a
+                href={petaLihatUrl(
+                  Number(wilayahLat) || DEFAULT_WILAYAH_LAT,
+                  Number(wilayahLng) || DEFAULT_WILAYAH_LNG,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-[#0b6e8a] bg-white px-4 py-2 text-xs font-bold text-[#0b6e8a] hover:bg-[#e3f3f7]"
+              >
+                <MapPin className="h-4 w-4" />
+                <span>Lihat Titik Pusat di Google Maps</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'analisa' && isSuperAdmin && (
+        <RevenueAnalyticsPanel onApi={onApi} onToast={onToast} />
+      )}
+
       {tab === 'laporan' && isSuperAdmin && (
         <div className="space-y-4">
           {!laporan ? (
@@ -863,6 +1370,27 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 <dt className="text-[#5c6f76]">Kode Serah</dt>
                 <dd className="font-mono-num font-bold">{detail.pesanan.kode_serah}</dd>
               </div>
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-[#5c6f76]">Pembayaran</dt>
+                <dd className="text-right">
+                  <span className="font-semibold uppercase text-[#17252a]">
+                    {detail.pesanan.metode_bayar || 'tunai'}
+                  </span>
+                  <span className="mx-1.5 text-[#5c6f76]" aria-hidden="true">·</span>
+                  <span
+                    className={`font-semibold ${
+                      detail.pesanan.status_bayar === 'lunas' ? 'text-[#1a8f4a]' : 'text-[#b27700]'
+                    }`}
+                  >
+                    {detail.pesanan.status_bayar === 'lunas' ? 'Lunas' : 'Belum lunas'}
+                  </span>
+                  {detail.pesanan.referensi_bayar && (
+                    <div className="font-mono-num text-xs text-[#5c6f76]">
+                      {detail.pesanan.referensi_bayar}
+                    </div>
+                  )}
+                </dd>
+              </div>
             </dl>
 
             {detail.bukti.length > 0 && (
@@ -936,6 +1464,17 @@ export const AdminView: React.FC<AdminViewProps> = ({
               >
                 Pilih Laundry
               </button>
+              {detail.pesanan.status_bayar !== 'lunas' &&
+                !['Dibatalkan'].includes(detail.pesanan.status) && (
+                  <button
+                    type="button"
+                    onClick={() => handleConfirmDigitalPay(detail.pesanan)}
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1a8f4a] px-3.5 py-2 text-sm font-bold text-white hover:bg-[#15753c] whitespace-nowrap cursor-pointer"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    Tandai Lunas
+                  </button>
+                )}
               {!['Selesai', 'Dibatalkan'].includes(detail.pesanan.status) && (
                 <button
                   type="button"

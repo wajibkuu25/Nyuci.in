@@ -2,25 +2,46 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  Banknote,
+  Bell,
+  BellRing,
+  Building2,
   Check,
   CheckCircle2,
+  CreditCard,
+  Lock,
   MapPin,
   MessageCircle,
   PackageCheck,
   Plus,
+  QrCode,
+  Smartphone,
   Star,
 } from 'lucide-react';
 import {
   buildPickupSlots,
   CATATAN_CHIPS,
+  DEFAULT_WILAYAH_LAT,
+  DEFAULT_WILAYAH_LNG,
   formatRp,
+  isKecamatanAllowed,
+  jarakKm,
   LANGKAH_PESANAN,
+  LUAR_WILAYAH_KECAMATAN,
   petaLihatUrl,
   STATUS_LABEL,
+  SURABAYA_UTARA_KECAMATAN,
   toNum,
   UKURAN_TAS,
 } from '../lib/api';
-import type { InfoPublik, Layanan, Pesanan, PesananDetail } from '../types';
+import {
+  getNotificationPermission,
+  type NotificationStatus,
+  requestLaundryNotificationPermission,
+  sendServiceWorkerNotification,
+} from '../lib/notifications';
+import type { InfoPublik, Layanan, MetodeBayar, Pesanan, PesananDetail } from '../types';
+import { DigitalPaymentModal } from './DigitalPaymentModal';
 import { BottomSheetModal, HintBox, PhotoCaptureField, StatusLabel } from './UiPrimitives';
 
 interface CustomerViewProps {
@@ -94,11 +115,16 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
     id_pesanan: string;
     kode_serah: string;
     peringatan?: string;
+    metode_bayar: MetodeBayar;
+    pesanan?: Pesanan | null;
   } | null>(null);
 
   // Wizard state
   const [lat, setLat] = useState<number | ''>('');
   const [lng, setLng] = useState<number | ''>('');
+  const [kecamatan, setKecamatan] = useState<string>(
+    info.wilayah_kecamatan_diizinkan?.[0] || 'Semampir',
+  );
   const [alamatTeks, setAlamatTeks] = useState('');
   const [patokan, setPatokan] = useState('');
   const [idLayanan, setIdLayanan] = useState('');
@@ -109,9 +135,10 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
   const [selectedChips, setSelectedChips] = useState<string[]>([]);
   const [catatanTeks, setCatatanTeks] = useState('');
   const [jendelaJemput, setJendelaJemput] = useState('');
+  const [metodeBayar, setMetodeBayar] = useState<MetodeBayar>('qris');
   const [setujuKebijakan, setSetujuKebijakan] = useState(false);
 
-  // Modals
+  // Modals & Notifications
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [ratingModal, setRatingModal] = useState<string | null>(null);
   const [ratingVal, setRatingVal] = useState('5');
@@ -121,8 +148,14 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
   const [complainDesc, setComplainDesc] = useState('');
   const [complainFoto, setComplainFoto] = useState('');
   const [gpsLoading, setGpsLoading] = useState(false);
+  const [payOrder, setPayOrder] = useState<Pesanan | null>(null);
+  const [notifStatus, setNotifStatus] = useState<NotificationStatus>(() => getNotificationPermission());
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const latRef = useRef(lat);
+  const lngRef = useRef(lng);
+  latRef.current = lat;
+  lngRef.current = lng;
 
   useEffect(() => {
     onWizardActiveChange(screen === 'wiz');
@@ -135,7 +168,10 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
     loadGoogleMaps(mapsKey)
       .then(() => {
         if (cancelled || !mapContainerRef.current || !window.google?.maps) return;
-        const pos = { lat: toNum(lat) || -6.2, lng: toNum(lng) || 106.8166 };
+        const pos = {
+          lat: toNum(latRef.current) || info.wilayah_pusat_lat || DEFAULT_WILAYAH_LAT,
+          lng: toNum(lngRef.current) || info.wilayah_pusat_lng || DEFAULT_WILAYAH_LNG,
+        };
         const map = new window.google.maps.Map(mapContainerRef.current, {
           center: pos,
           zoom: 16,
@@ -165,7 +201,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [screen, step, mapsKey, lat, lng]);
+  }, [screen, step, mapsKey, info.wilayah_pusat_lat, info.wilayah_pusat_lng]);
 
   const namaLayanan = (id: string) =>
     layanan.find((x) => String(x.id_layanan) === String(id))?.nama || id;
@@ -175,6 +211,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
   const startWizard = () => {
     setLat('');
     setLng('');
+    setKecamatan(info.wilayah_kecamatan_diizinkan?.[0] || 'Semampir');
     setAlamatTeks('');
     setPatokan('');
     setIdLayanan('');
@@ -186,6 +223,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
     setCatatanTeks('');
     const slots = buildPickupSlots();
     setJendelaJemput(slots[0]?.[0] || '');
+    setMetodeBayar('qris');
     setSetujuKebijakan(false);
     setStep(1);
     setScreen('wiz');
@@ -208,23 +246,60 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
       },
       () => {
         setGpsLoading(false);
-        onToast('Izin lokasi belum aktif. Anda dapat menggunakan tombol lokasi Jakarta atau aktifkan GPS browser.', true);
+        onToast('Izin lokasi belum aktif. Anda dapat memakai tombol titik Kec. Semampir atau aktifkan GPS browser.', true);
       },
       { enableHighAccuracy: true, timeout: 12000 },
     );
   };
 
   const handleUseDefaultPin = () => {
-    setLat(-6.1952);
-    setLng(106.8204);
-    if (!alamatTeks) setAlamatTeks('Jl. Thamrin Residence, Jakarta Pusat');
-    onToast('Titik koordinat contoh Jakarta Pusat dipasang.');
+    const defLat = info.wilayah_pusat_lat || DEFAULT_WILAYAH_LAT;
+    const defLng = info.wilayah_pusat_lng || DEFAULT_WILAYAH_LNG;
+    const defKec = info.wilayah_kecamatan_diizinkan?.[0] || 'Semampir';
+    setLat(defLat);
+    setLng(defLng);
+    setKecamatan(defKec);
+    if (!alamatTeks) setAlamatTeks(`Jl. Nyamplungan No. 18, Kec. ${defKec}, Surabaya Utara`);
+    onToast(`Titik lokasi Kec. ${defKec}, Surabaya Utara dipasang.`);
   };
+
+  const allowedKecList =
+    info.wilayah_kecamatan_diizinkan && info.wilayah_kecamatan_diizinkan.length > 0
+      ? info.wilayah_kecamatan_diizinkan
+      : ['Semampir'];
+  const kecAllowed =
+    !info.wilayah_terbatas_aktif || isKecamatanAllowed(kecamatan, allowedKecList);
+  const distToCenterKm =
+    lat !== '' && lng !== ''
+      ? jarakKm(
+          Number(lat),
+          Number(lng),
+          info.wilayah_pusat_lat || DEFAULT_WILAYAH_LAT,
+          info.wilayah_pusat_lng || DEFAULT_WILAYAH_LNG,
+        )
+      : null;
+  const radiusLimitKm = info.wilayah_radius_km || 3.5;
+  const coordInRange =
+    !info.wilayah_terbatas_aktif || (distToCenterKm !== null && distToCenterKm <= radiusLimitKm);
 
   const handleWizardNext = async () => {
     if (step === 1) {
       if (lat === '' || lng === '') {
         onToast('Ambil lokasi Anda terlebih dahulu', true);
+        return;
+      }
+      if (!kecAllowed) {
+        onToast(
+          `Wilayah Kec. ${kecamatan} belum dibuka. Sementara hanya melayani ${allowedKecList.join(', ')}.`,
+          true,
+        );
+        return;
+      }
+      if (!coordInRange && distToCenterKm !== null) {
+        onToast(
+          `Titik lokasi berjarak ${distToCenterKm.toFixed(1)} km (maksimal ${radiusLimitKm} km dari pusat ${info.wilayah_nama}).`,
+          true,
+        );
         return;
       }
       if (!alamatTeks.trim()) {
@@ -260,6 +335,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         peringatan?: string;
       }>('pesanan_buat', {
         alamat_teks: alamatTeks,
+        kecamatan,
         patokan,
         lat,
         lng,
@@ -270,9 +346,16 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         catatan: cat,
         foto_base64: fotoBase64,
         jendela_jemput: jendelaJemput,
-        metode_bayar: 'tunai',
+        metode_bayar: metodeBayar,
       });
-      setSuksesData(res);
+      let createdOrder: Pesanan | null = null;
+      try {
+        const d = await onApi<PesananDetail>('pesanan_detail', { id_pesanan: res.id_pesanan });
+        createdOrder = d.pesanan;
+      } catch {
+        // ignore fallback
+      }
+      setSuksesData({ ...res, metode_bayar: metodeBayar, pesanan: createdOrder });
       setScreen('sukses');
       await onRefresh();
     } catch (e) {
@@ -384,8 +467,83 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
     );
   };
 
+  const handleEnableNotif = async () => {
+    const next = await requestLaundryNotificationPermission();
+    setNotifStatus(next);
+    if (next === 'granted') {
+      await sendServiceWorkerNotification({
+        title: 'Notifikasi Nyuci.in Aktif',
+        body: 'Anda akan langsung menerima pemberitahuan saat status cucian berubah menjadi Siap diambil atau Diantar.',
+        tag: 'nyuciin-welcome',
+        url: '/',
+      });
+      onToast('Notifikasi status cucian aktif');
+    } else if (next === 'denied') {
+      onToast('Izin notifikasi ditolak browser. Aktifkan lewat pengaturan situs.', true);
+    }
+  };
+
+  const handleTestNotif = async () => {
+    const sent = await sendServiceWorkerNotification({
+      title: 'Tes Notifikasi Nyuci.in',
+      body: 'Notifikasi status "Siap diambil" & "Diantar" siap dikirim ke perangkat ini.',
+      tag: 'nyuciin-test',
+      url: '/',
+    });
+    if (sent) {
+      onToast('Notifikasi tes dikirim melalui Service Worker');
+    } else {
+      onToast('Izinkan notifikasi browser terlebih dahulu', true);
+    }
+  };
+
+  const handlePaidSuccess = async () => {
+    await onRefresh();
+    if (detail) {
+      try {
+        const fresh = await onApi<PesananDetail>('pesanan_detail', {
+          id_pesanan: detail.pesanan.id_pesanan,
+        });
+        setDetail(fresh);
+        setPayOrder(fresh.pesanan);
+      } catch {
+        // ignore
+      }
+    } else if (suksesData) {
+      try {
+        const fresh = await onApi<PesananDetail>('pesanan_detail', {
+          id_pesanan: suksesData.id_pesanan,
+        });
+        setSuksesData({ ...suksesData, pesanan: fresh.pesanan });
+        setPayOrder(fresh.pesanan);
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const labelMetodeBayar = (m: string) => {
+    switch (m) {
+      case 'qris':
+        return 'QRIS';
+      case 'ewallet':
+        return 'E-Wallet';
+      case 'va':
+        return 'Virtual Account';
+      default:
+        return 'Tunai di Kurir';
+    }
+  };
+
+  let body: React.ReactNode;
+
   if (screen === 'sukses' && suksesData) {
-    return (
+    const canPayDigitalNow =
+      suksesData.metode_bayar !== 'tunai' &&
+      suksesData.pesanan &&
+      suksesData.pesanan.status_bayar !== 'lunas';
+
+    body = (
       <div className="mx-auto max-w-xl px-4 py-6 sm:px-6">
         <div className="rounded-2xl border border-[#d5e2e6] bg-white p-6 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-[#1a8f4a]" />
@@ -410,6 +568,21 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
             </div>
           )}
 
+          {suksesData.pesanan?.status_bayar === 'lunas' ? (
+            <div className="mb-4 rounded-xl bg-[#e4f5ea] p-3 text-sm font-semibold text-[#1a8f4a]">
+              Pembayaran digital lunas ({labelMetodeBayar(suksesData.metode_bayar)})
+            </div>
+          ) : canPayDigitalNow ? (
+            <button
+              type="button"
+              onClick={() => setPayOrder(suksesData.pesanan!)}
+              className="mb-3 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#1a8f4a] px-5 py-3 text-base font-bold text-white hover:bg-[#15753c] cursor-pointer"
+            >
+              <CreditCard className="h-5 w-5" />
+              <span>Bayar Sekarang ({labelMetodeBayar(suksesData.metode_bayar)})</span>
+            </button>
+          ) : null}
+
           <button
             type="button"
             onClick={() => {
@@ -423,9 +596,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         </div>
       </div>
     );
-  }
-
-  if (screen === 'wiz') {
+  } else if (screen === 'wiz') {
     const slots = buildPickupSlots();
     const qty = selectedLay?.satuan === 'potong' ? toNum(jumlahPotong) : toNum(beratKg);
     const estPrice = selectedLay
@@ -436,7 +607,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         )
       : 0;
 
-    return (
+    body = (
       <div className="mx-auto max-w-xl px-4 py-6 sm:px-6">
         <div className="mb-5 flex gap-1.5">
           {[1, 2, 3, 4, 5].map((i) => (
@@ -453,8 +624,15 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
           {step === 1 && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-[#17252a]">Cucian mau dijemput di mana?</h2>
+              {info.wilayah_terbatas_aktif && (
+                <div className="rounded-xl border border-[#b8dce6] bg-[#e3f3f7]/70 p-3.5 text-xs text-[#0a5568]">
+                  <strong>Zona Layanan Aktif:</strong> {info.wilayah_nama} · Kecamatan{' '}
+                  <strong>{allowedKecList.join(', ')}</strong> (radius{' '}
+                  <span className="font-mono-num font-semibold">{radiusLimitKm} km</span>).
+                </div>
+              )}
               <HintBox show={mudah}>
-                Tekan tombol hijau agar titik lokasi Anda terisi otomatis. Jika sedang mencoba di laptop, Anda bisa memakai tombol koordinat contoh.
+                Tekan tombol hijau agar titik lokasi Anda terisi otomatis. Jika sedang mencoba di laptop, gunakan titik contoh Kec. {allowedKecList[0]}.
               </HintBox>
               <div className="grid gap-2 sm:grid-cols-2">
                 <button
@@ -471,22 +649,74 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                   onClick={handleUseDefaultPin}
                   className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-[#d5e2e6] bg-white px-4 py-2.5 text-sm font-semibold text-[#17252a] hover:border-[#0b6e8a] cursor-pointer"
                 >
-                  Pakai Titik Contoh (Jakarta)
+                  Pakai Titik Kec. {allowedKecList[0]}
                 </button>
               </div>
 
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-[#17252a]">
+                  Kecamatan Penjemputan
+                </label>
+                <select
+                  value={kecamatan}
+                  onChange={(e) => setKecamatan(e.target.value)}
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#d5e2e6] bg-white px-3.5 py-2.5 text-base text-[#17252a] focus:border-[#0b6e8a] focus:outline-none"
+                >
+                  <optgroup label="Surabaya Utara">
+                    {SURABAYA_UTARA_KECAMATAN.map((k) => {
+                      const ok = !info.wilayah_terbatas_aktif || isKecamatanAllowed(k, allowedKecList);
+                      return (
+                        <option key={k} value={k}>
+                          Kec. {k} {ok ? '(Dibuka)' : '(Belum dibuka)'}
+                        </option>
+                      );
+                    })}
+                  </optgroup>
+                  <optgroup label="Wilayah Lainnya">
+                    {LUAR_WILAYAH_KECAMATAN.map((k) => (
+                      <option key={k} value={k}>
+                        {k} {info.wilayah_terbatas_aktif ? '(Belum dibuka)' : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                {!kecAllowed && (
+                  <div className="mt-2 flex items-start gap-2 rounded-xl bg-[#fde8e6] p-3 text-xs font-semibold text-[#c0392b]">
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      Kecamatan <strong>{kecamatan}</strong> belum dibuka. Sementara layanan hanya tersedia untuk Kec. {allowedKecList.join(', ')}.
+                    </span>
+                  </div>
+                )}
+              </div>
+
               {lat !== '' && lng !== '' && (
-                <p className="font-mono-num text-xs text-[#5c6f76]">
-                  Koordinat tersimpan: {Number(lat).toFixed(5)}, {Number(lng).toFixed(5)} ·{' '}
-                  <a
-                    href={petaLihatUrl(Number(lat), Number(lng))}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-sans font-semibold text-[#0b6e8a] underline"
-                  >
-                    Lihat di Google Maps
-                  </a>
-                </p>
+                <div className="space-y-1.5">
+                  <p className="font-mono-num text-xs text-[#5c6f76]">
+                    Koordinat tersimpan: {Number(lat).toFixed(5)}, {Number(lng).toFixed(5)} ·{' '}
+                    <a
+                      href={petaLihatUrl(Number(lat), Number(lng))}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-sans font-semibold text-[#0b6e8a] underline"
+                    >
+                      Lihat di Google Maps
+                    </a>
+                  </p>
+                  {info.wilayah_terbatas_aktif && distToCenterKm !== null && (
+                    <div
+                      className={`rounded-xl px-3 py-2 text-xs font-semibold ${
+                        coordInRange
+                          ? 'bg-[#e4f5ea] text-[#1a8f4a]'
+                          : 'bg-[#fde8e6] text-[#c0392b]'
+                      }`}
+                    >
+                      {coordInRange
+                        ? `Lokasi dalam jangkauan layanan (${distToCenterKm.toFixed(1)} km dari pusat ${info.wilayah_nama}, batas ${radiusLimitKm} km).`
+                        : `Lokasi di luar jangkauan sementara (${distToCenterKm.toFixed(1)} km dari pusat, maksimal ${radiusLimitKm} km).`}
+                    </div>
+                  )}
+                </div>
               )}
 
               {mapsKey && (
@@ -510,7 +740,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                 <textarea
                   value={alamatTeks}
                   onChange={(e) => setAlamatTeks(e.target.value)}
-                  placeholder="Nama jalan, nomor rumah, RT/RW"
+                  placeholder="Nama jalan, nomor rumah, RT/RW, Kelurahan"
                   rows={3}
                   className="w-full rounded-xl border-2 border-[#d5e2e6] px-3.5 py-2.5 text-base text-[#17252a] focus:border-[#0b6e8a] focus:outline-none"
                 />
@@ -712,6 +942,41 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                 </select>
               </div>
 
+              <div>
+                <div className="mb-1.5 text-sm font-semibold text-[#17252a]">Metode Pembayaran</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { key: 'qris', label: 'QRIS Instan', sub: 'Scan semua e-wallet & bank', icon: QrCode },
+                      { key: 'ewallet', label: 'E-Wallet', sub: 'GoPay, OVO, DANA, ShopeePay', icon: Smartphone },
+                      { key: 'va', label: 'Virtual Account', sub: 'BCA, BRI, BNI, Mandiri', icon: Building2 },
+                      { key: 'tunai', label: 'Tunai di Kurir', sub: 'Bayar saat cucian diantar', icon: Banknote },
+                    ] as const
+                  ).map((m) => {
+                    const Icon = m.icon;
+                    const active = metodeBayar === m.key;
+                    return (
+                      <button
+                        key={m.key}
+                        type="button"
+                        onClick={() => setMetodeBayar(m.key)}
+                        className={`flex min-h-[60px] items-start gap-2.5 rounded-xl border-2 p-3 text-left transition-colors cursor-pointer ${
+                          active
+                            ? 'border-[#0b6e8a] bg-[#e3f3f7]'
+                            : 'border-[#d5e2e6] bg-white hover:border-[#0b6e8a]/60'
+                        }`}
+                      >
+                        <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${active ? 'text-[#0b6e8a]' : 'text-[#5c6f76]'}`} />
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[#17252a]">{m.label}</div>
+                          <div className="text-xs text-[#5c6f76]">{m.sub}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="rounded-xl border border-[#d5e2e6] bg-[#f3f7f8]/70 p-4 text-sm space-y-1.5">
                 <div className="font-bold text-[#17252a]">Ringkasan Pesanan</div>
                 <p className="text-[#5c6f76]">{alamatTeks}</p>
@@ -727,7 +992,9 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                   <strong className="font-mono-num">{formatRp(info.biaya_jemput_antar_dasar)}</strong>
                 </p>
                 <p className="text-xs text-[#5c6f76]">
-                  Harga pasti ditentukan setelah ditimbang kurir. Pembayaran tunai ke kurir saat cucian diantar.
+                  {metodeBayar === 'tunai'
+                    ? 'Harga pasti ditentukan setelah ditimbang kurir. Pembayaran tunai ke kurir saat cucian diantar.'
+                    : `Tagihan digital (${labelMetodeBayar(metodeBayar)}) dapat langsung dibayar setelah pesanan dibuat.`}
                 </p>
               </div>
 
@@ -768,9 +1035,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         </div>
       </div>
     );
-  }
-
-  if (screen === 'detail' && detail) {
+  } else if (screen === 'detail' && detail) {
     const p = detail.pesanan;
     const isActive = !['Selesai', 'Dibatalkan', 'Bermasalah'].includes(p.status);
     const stepIdx = LANGKAH_PESANAN.indexOf(
@@ -785,7 +1050,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
       antar: 'Foto saat diterima',
     };
 
-    return (
+    body = (
       <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 space-y-4">
         <button
           type="button"
@@ -922,6 +1187,26 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                 <dd className="font-mono-num text-[#0b6e8a]">{formatRp(p.total_final)}</dd>
               </div>
             )}
+            <div className="flex justify-between gap-4 py-2.5">
+              <dt className="text-[#5c6f76]">Metode Pembayaran</dt>
+              <dd className="font-semibold text-[#17252a] text-right">
+                {labelMetodeBayar(p.metode_bayar)}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4 py-2.5">
+              <dt className="text-[#5c6f76]">Status Pembayaran</dt>
+              <dd className="text-right">
+                {p.status_bayar === 'lunas' ? (
+                  <span className="font-semibold text-[#1a8f4a]">
+                    Lunas {p.referensi_bayar ? `· ${p.referensi_bayar}` : ''}
+                  </span>
+                ) : p.metode_bayar === 'tunai' ? (
+                  <span className="text-[#5c6f76]">Tunai saat pengantaran</span>
+                ) : (
+                  <span className="font-semibold text-[#b27700]">Menunggu Pembayaran Digital</span>
+                )}
+              </dd>
+            </div>
           </dl>
 
           {detail.bukti.length > 0 && (
@@ -952,6 +1237,16 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
           )}
 
           <div className="flex flex-wrap gap-2.5 pt-2">
+            {p.status_bayar !== 'lunas' && !['Dibatalkan', 'Bermasalah'].includes(p.status) && (
+              <button
+                type="button"
+                onClick={() => setPayOrder(p)}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0b6e8a] px-4 py-2 text-sm font-bold text-white hover:bg-[#095a71] whitespace-nowrap cursor-pointer"
+              >
+                <CreditCard className="h-4 w-4" />
+                Bayar Digital (QRIS / E-Wallet / VA)
+              </button>
+            )}
             {['Dipesan', 'Kurir ditugaskan'].includes(p.status) && (
               <button
                 type="button"
@@ -1069,137 +1364,238 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         </BottomSheetModal>
       </div>
     );
-  }
+  } else {
+    const aktif = pesanan.filter((p) => !['Selesai', 'Dibatalkan'].includes(p.status));
+    const lalu = pesanan.filter((p) => ['Selesai', 'Dibatalkan'].includes(p.status));
 
-  const aktif = pesanan.filter((p) => !['Selesai', 'Dibatalkan'].includes(p.status));
-  const lalu = pesanan.filter((p) => ['Selesai', 'Dibatalkan'].includes(p.status));
-
-  return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
-      <div className="grid gap-4 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-7">
-          <button
-            type="button"
-            onClick={startWizard}
-            className="flex min-h-[72px] w-full items-center justify-center gap-3 rounded-2xl bg-[#0b6e8a] px-6 py-4 text-xl font-bold text-white shadow-sm transition-colors hover:bg-[#095a71] cursor-pointer"
-          >
-            <Plus className="h-6 w-6" />
-            <span>Jemput Cucian Saya</span>
-          </button>
-        </div>
-        <div className="lg:col-span-5">
-          <button
-            type="button"
-            onClick={handleContactAdmin}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#0b6e8a] bg-white px-5 py-3 text-sm font-bold text-[#0b6e8a] hover:bg-[#e3f3f7]/50 cursor-pointer"
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span>Bantu Saya (Hubungi Admin via WhatsApp)</span>
-          </button>
-        </div>
-      </div>
-
-      <HintBox show={mudah}>
-        Tekan tombol <strong>Jemput Cucian Saya</strong> di atas. Kami pandu langkah demi langkah dan kurir akan datang ke lokasi Anda.
-      </HintBox>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold text-[#17252a]">Cucian Sedang Berjalan</h2>
-        {aktif.length === 0 ? (
-          <div className="rounded-2xl border border-[#d5e2e6] bg-white p-6 text-center text-sm text-[#5c6f76]">
-            Belum ada pesanan aktif saat ini.
+    body = (
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <button
+              type="button"
+              onClick={startWizard}
+              className="flex min-h-[72px] w-full items-center justify-center gap-3 rounded-2xl bg-[#0b6e8a] px-6 py-4 text-xl font-bold text-white shadow-sm transition-colors hover:bg-[#095a71] cursor-pointer"
+            >
+              <Plus className="h-6 w-6" />
+              <span>Jemput Cucian Saya</span>
+            </button>
           </div>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {aktif.map((p) => (
-              <div
-                key={p.id_pesanan}
-                className="flex flex-col justify-between rounded-2xl border border-[#d5e2e6] bg-white p-4"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="text-base font-bold text-[#17252a]">
-                      <span className="font-mono-num">{p.id_pesanan}</span>
-                      <span className="mx-1.5 text-[#5c6f76]" aria-hidden="true">·</span>
-                      <span>{namaLayanan(p.layanan)}</span>
-                    </div>
-                    <StatusLabel status={p.status} />
-                  </div>
-                  <p className="mt-1.5 text-sm text-[#5c6f76]">{p.alamat_teks}</p>
-                  {p.kode_serah && (
-                    <p className="mt-2 text-xs text-[#5c6f76]">
-                      Kode serah-terima:{' '}
-                      <strong className="font-mono-num text-sm text-[#17252a]">{p.kode_serah}</strong>
-                    </p>
-                  )}
+          <div className="lg:col-span-5">
+            <button
+              type="button"
+              onClick={handleContactAdmin}
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#0b6e8a] bg-white px-5 py-3 text-sm font-bold text-[#0b6e8a] hover:bg-[#e3f3f7]/50 cursor-pointer"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Bantu Saya (Hubungi Admin via WhatsApp)</span>
+            </button>
+          </div>
+        </div>
+
+        {info.wilayah_terbatas_aktif && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#b8dce6] bg-[#e3f3f7]/70 px-4 py-3">
+            <div className="flex items-start gap-2.5">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0a5568]" />
+              <div className="text-xs text-[#17252a]">
+                <span className="font-bold text-[#0a5568]">
+                  Jangkauan Layanan Aktif: {info.wilayah_nama}
+                </span>{' '}
+                — Sementara melayani Kecamatan <strong>{allowedKecList.join(', ')}</strong> (radius{' '}
+                <span className="font-mono-num font-semibold">{radiusLimitKm} km</span>).
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Service Worker Push Notification Card */}
+        {notifStatus !== 'unsupported' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d5e2e6] bg-white px-4 py-3.5">
+            <div className="flex items-start gap-3">
+              {notifStatus === 'granted' ? (
+                <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-[#1a8f4a]" />
+              ) : (
+                <Bell className="mt-0.5 h-5 w-5 shrink-0 text-[#0b6e8a]" />
+              )}
+              <div>
+                <div className="text-sm font-bold text-[#17252a]">
+                  {notifStatus === 'granted'
+                    ? 'Notifikasi Status Cucian Aktif'
+                    : notifStatus === 'denied'
+                      ? 'Notifikasi Browser Diblokir'
+                      : 'Aktifkan Notifikasi Status Cucian'}
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-[#d5e2e6] pt-3">
-                  <span className="font-mono-num text-sm font-semibold text-[#17252a]">
-                    {formatRp(toNum(p.harga_perkiraan) + toNum(p.biaya_antar))}
-                  </span>
+                <p className="text-xs text-[#5c6f76]">
+                  {notifStatus === 'granted'
+                    ? 'Perangkat akan otomatis berbunyi saat status berubah ke Siap diambil atau Diantar.'
+                    : notifStatus === 'denied'
+                      ? 'Buka pengaturan izin situs di browser Anda untuk mengaktifkan notifikasi cucian.'
+                      : 'Dapatkan pemberitahuan otomatis saat cucian Siap diambil atau sedang Diantar kurir.'}
+                </p>
+              </div>
+            </div>
+            {notifStatus === 'granted' ? (
+              <button
+                type="button"
+                onClick={handleTestNotif}
+                className="min-h-[40px] shrink-0 rounded-xl border border-[#0b6e8a] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0b6e8a] hover:bg-[#e3f3f7] cursor-pointer"
+              >
+                Tes Notifikasi
+              </button>
+            ) : notifStatus === 'default' ? (
+              <button
+                type="button"
+                onClick={handleEnableNotif}
+                className="min-h-[40px] shrink-0 rounded-xl bg-[#0b6e8a] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#095a71] cursor-pointer"
+              >
+                Aktifkan Notifikasi
+              </button>
+            ) : null}
+          </div>
+        )}
+
+        <HintBox show={mudah}>
+          Tekan tombol <strong>Jemput Cucian Saya</strong> di atas. Kami pandu langkah demi langkah dan kurir akan datang ke lokasi Anda.
+        </HintBox>
+
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-[#17252a]">Cucian Sedang Berjalan</h2>
+          {aktif.length === 0 ? (
+            <div className="rounded-2xl border border-[#d5e2e6] bg-white p-6 text-center text-sm text-[#5c6f76]">
+              Belum ada pesanan aktif saat ini.
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {aktif.map((p) => (
+                <div
+                  key={p.id_pesanan}
+                  className="flex flex-col justify-between rounded-2xl border border-[#d5e2e6] bg-white p-4"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="text-base font-bold text-[#17252a]">
+                        <span className="font-mono-num">{p.id_pesanan}</span>
+                        <span className="mx-1.5 text-[#5c6f76]" aria-hidden="true">·</span>
+                        <span>{namaLayanan(p.layanan)}</span>
+                      </div>
+                      <StatusLabel status={p.status} />
+                    </div>
+                    <p className="mt-1.5 text-sm text-[#5c6f76]">{p.alamat_teks}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5c6f76]">
+                      {p.kode_serah && (
+                        <span>
+                          Kode serah:{' '}
+                          <strong className="font-mono-num text-sm text-[#17252a]">{p.kode_serah}</strong>
+                        </span>
+                      )}
+                      {p.status_bayar === 'lunas' ? (
+                        <span className="font-semibold text-[#1a8f4a]">
+                          · Lunas ({labelMetodeBayar(p.metode_bayar)})
+                        </span>
+                      ) : p.metode_bayar !== 'tunai' ? (
+                        <span className="font-semibold text-[#b27700]">
+                          · Menunggu bayar {labelMetodeBayar(p.metode_bayar)}
+                        </span>
+                      ) : (
+                        <span>· Tunai di kurir</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#d5e2e6] pt-3">
+                    <span className="font-mono-num text-sm font-semibold text-[#17252a]">
+                      {formatRp(toNum(p.total_final) || toNum(p.harga_perkiraan) + toNum(p.biaya_antar))}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {p.status_bayar !== 'lunas' && (
+                        <button
+                          type="button"
+                          onClick={() => setPayOrder(p)}
+                          className="min-h-[40px] rounded-xl bg-[#1a8f4a] px-3.5 py-1.5 text-sm font-bold text-white hover:bg-[#15753c] cursor-pointer"
+                        >
+                          {p.metode_bayar !== 'tunai' ? 'Bayar' : 'Bayar Digital'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => openDetail(p.id_pesanan)}
+                        className="min-h-[40px] rounded-xl border border-[#0b6e8a] px-3.5 py-1.5 text-sm font-semibold text-[#0b6e8a] hover:bg-[#e3f3f7] cursor-pointer"
+                      >
+                        Lihat Detail
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {lalu.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-[#17252a]">Riwayat Cucian</h2>
+            <div className="grid gap-3 md:grid-cols-2">
+              {lalu.map((p) => (
+                <div
+                  key={p.id_pesanan}
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-[#d5e2e6] bg-white p-4"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono-num text-sm font-bold text-[#17252a]">
+                        {p.id_pesanan}
+                      </span>
+                      <span className="text-sm text-[#5c6f76]">{namaLayanan(p.layanan)}</span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#5c6f76]">
+                      <StatusLabel status={p.status} />
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-num font-semibold text-[#17252a]">
+                        {formatRp(p.total_final || p.harga_perkiraan)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{labelMetodeBayar(p.metode_bayar)}</span>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => openDetail(p.id_pesanan)}
-                    className="min-h-[40px] rounded-xl border border-[#0b6e8a] px-3.5 py-1.5 text-sm font-semibold text-[#0b6e8a] hover:bg-[#e3f3f7] cursor-pointer"
+                    className="min-h-[40px] shrink-0 rounded-xl border border-[#d5e2e6] px-3.5 py-1.5 text-sm font-semibold text-[#0b6e8a] hover:border-[#0b6e8a] cursor-pointer"
                   >
-                    Lihat Detail
+                    <PackageCheck className="inline h-4 w-4 mr-1" />
+                    Detail
                   </button>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </section>
         )}
-      </section>
 
-      {lalu.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#17252a]">Riwayat Cucian</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {lalu.map((p) => (
-              <div
-                key={p.id_pesanan}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-[#d5e2e6] bg-white p-4"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-num text-sm font-bold text-[#17252a]">
-                      {p.id_pesanan}
-                    </span>
-                    <span className="text-sm text-[#5c6f76]">{namaLayanan(p.layanan)}</span>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2 text-xs text-[#5c6f76]">
-                    <StatusLabel status={p.status} />
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono-num font-semibold text-[#17252a]">
-                      {formatRp(p.total_final || p.harga_perkiraan)}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openDetail(p.id_pesanan)}
-                  className="min-h-[40px] shrink-0 rounded-xl border border-[#d5e2e6] px-3.5 py-1.5 text-sm font-semibold text-[#0b6e8a] hover:border-[#0b6e8a] cursor-pointer"
-                >
-                  <PackageCheck className="inline h-4 w-4 mr-1" />
-                  Detail
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="pt-2">
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-[#5c6f76]">
-          <input
-            type="checkbox"
-            checked={mudah}
-            onChange={(e) => onToggleMudah(e.target.checked)}
-            className="h-4 w-4 accent-[#0b6e8a]"
-          />
-          <span>Tampilkan petunjuk ramah pemula</span>
-        </label>
+        <div className="pt-2">
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-[#5c6f76]">
+            <input
+              type="checkbox"
+              checked={mudah}
+              onChange={(e) => onToggleMudah(e.target.checked)}
+              className="h-4 w-4 accent-[#0b6e8a]"
+            />
+            <span>Tampilkan petunjuk ramah pemula</span>
+          </label>
+        </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <>
+      {body}
+      <DigitalPaymentModal
+        open={!!payOrder}
+        pesanan={payOrder}
+        onClose={() => setPayOrder(null)}
+        onApi={onApi}
+        onPaid={handlePaidSuccess}
+        onToast={onToast}
+      />
+    </>
   );
 };

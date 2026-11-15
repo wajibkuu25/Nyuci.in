@@ -1,11 +1,23 @@
 import React, { useState } from 'react';
-import { ArrowRight, KeyRound, Phone, UserCheck, UserPlus } from 'lucide-react';
+import { ArrowRight, KeyRound, Lock, MapPin, Phone, UserCheck, UserPlus } from 'lucide-react';
+import {
+  isKecamatanAllowed,
+  LUAR_WILAYAH_KECAMATAN,
+  SURABAYA_UTARA_KECAMATAN,
+} from '../lib/api';
+import type { InfoPublik } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { HintBox } from './UiPrimitives';
 
 interface LoginViewProps {
+  info: InfoPublik;
   onLogin: (telepon: string, kodeAkses: string) => Promise<void>;
-  onRegister: (nama: string, telepon: string, kodeAkses: string) => Promise<void>;
+  onRegister: (
+    nama: string,
+    telepon: string,
+    kodeAkses: string,
+    kecamatan?: string,
+  ) => Promise<void>;
   onOpenServer: () => void;
   busy: boolean;
   isLocalApi: boolean;
@@ -20,6 +32,7 @@ const DEMO_ACCOUNTS = [
 ];
 
 export const LoginView: React.FC<LoginViewProps> = ({
+  info,
   onLogin,
   onRegister,
   onOpenServer,
@@ -30,11 +43,21 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [nama, setNama] = useState('');
   const [telepon, setTelepon] = useState('');
   const [kodeAkses, setKodeAkses] = useState('');
+  const [kecamatan, setKecamatan] = useState<string>(
+    info.wilayah_kecamatan_diizinkan[0] || 'Semampir',
+  );
+
+  const allowedKecList = info.wilayah_kecamatan_diizinkan.length
+    ? info.wilayah_kecamatan_diizinkan
+    : ['Semampir'];
+  const regKecAllowed =
+    !info.wilayah_terbatas_aktif || isKecamatanAllowed(kecamatan, allowedKecList);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isRegister) {
-      await onRegister(nama, telepon, kodeAkses);
+      if (!regKecAllowed) return;
+      await onRegister(nama, telepon, kodeAkses, kecamatan);
     } else {
       await onLogin(telepon, kodeAkses);
     }
@@ -64,6 +87,25 @@ export const LoginView: React.FC<LoginViewProps> = ({
         <p className="max-w-lg text-base leading-relaxed text-[#5c6f76]">
           Satu aplikasi untuk pelanggan memesan jemput cucian, kurir memantau tugas antar-jemput, mitra mengelola status mesin cuci, dan admin mengawasi operasional harian.
         </p>
+
+        {info.wilayah_terbatas_aktif ? (
+          <div className="rounded-2xl border border-[#b8dce6] bg-[#e3f3f7]/70 p-4 space-y-1.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#0a5568]">
+              <MapPin className="h-4 w-4 shrink-0" />
+              <span>Jangkauan Aktif Sementara: {info.wilayah_nama}</span>
+            </div>
+            <p className="text-xs leading-relaxed text-[#17252a]">
+              Layanan jemput-antar sementara hanya dibuka untuk Kecamatan{' '}
+              <strong>{allowedKecList.join(', ')}</strong> (radius{' '}
+              <span className="font-mono-num font-semibold">{info.wilayah_radius_km} km</span>).
+              Wilayah lain masih ditutup dan dibuka bertahap oleh Super Admin.
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#bde6cc] bg-[#e4f5ea]/70 p-4 text-xs text-[#1a8f4a] font-semibold">
+            Jangkauan layanan Nyuci.in sedang dibuka untuk seluruh wilayah oleh Super Admin.
+          </div>
+        )}
 
         {isLocalApi && (
           <div className="rounded-2xl border border-[#d5e2e6] bg-white p-4 sm:p-5">
@@ -113,19 +155,59 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {isRegister && (
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold text-[#17252a]">
-                Nama Anda
-              </label>
-              <input
-                type="text"
-                value={nama}
-                onChange={(e) => setNama(e.target.value)}
-                placeholder="Contoh: Bu Sari"
-                className="min-h-[48px] w-full rounded-xl border-2 border-[#d5e2e6] bg-white px-3.5 py-2.5 text-base text-[#17252a] focus:border-[#0b6e8a] focus:outline-none"
-                required
-              />
-            </div>
+            <>
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-[#17252a]">
+                  Nama Anda
+                </label>
+                <input
+                  type="text"
+                  value={nama}
+                  onChange={(e) => setNama(e.target.value)}
+                  placeholder="Contoh: Bu Sari"
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#d5e2e6] bg-white px-3.5 py-2.5 text-base text-[#17252a] focus:border-[#0b6e8a] focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-[#17252a]">
+                  Kecamatan Tempat Tinggal
+                </label>
+                <select
+                  value={kecamatan}
+                  onChange={(e) => setKecamatan(e.target.value)}
+                  className="min-h-[48px] w-full rounded-xl border-2 border-[#d5e2e6] bg-white px-3.5 py-2.5 text-base text-[#17252a] focus:border-[#0b6e8a] focus:outline-none"
+                >
+                  <optgroup label="Surabaya Utara">
+                    {SURABAYA_UTARA_KECAMATAN.map((k) => {
+                      const ok = !info.wilayah_terbatas_aktif || isKecamatanAllowed(k, allowedKecList);
+                      return (
+                        <option key={k} value={k}>
+                          Kec. {k} {ok ? '(Tersedia)' : '(Belum dibuka)'}
+                        </option>
+                      );
+                    })}
+                  </optgroup>
+                  <optgroup label="Wilayah Lainnya">
+                    {LUAR_WILAYAH_KECAMATAN.map((k) => (
+                      <option key={k} value={k}>
+                        {k} {info.wilayah_terbatas_aktif ? '(Belum dibuka)' : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                {!regKecAllowed && (
+                  <div className="mt-2 flex items-start gap-2 rounded-xl bg-[#fde8e6] p-3 text-xs font-semibold text-[#c0392b]">
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      Pendaftaran pelanggan untuk wilayah <strong>{kecamatan}</strong> belum dibuka.
+                      Sementara hanya melayani Kecamatan {allowedKecList.join(', ')}.
+                    </span>
+                  </div>
+                )}
+              </div>
+            </>
           )}
 
           <div>
@@ -166,7 +248,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || (isRegister && !regKecAllowed)}
             className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#0b6e8a] px-5 py-3 text-base font-bold text-white transition-colors hover:bg-[#095a71] disabled:opacity-50 cursor-pointer"
           >
             <span>{isRegister ? 'Daftar & Masuk' : 'Masuk'}</span>

@@ -145,15 +145,21 @@ function createInitialDb(): DbData {
       { kunci: 'batas_refund_admin', nilai: 50000, keterangan: 'Batas kompensasi maksimal yang bisa disetujui Admin (Rp)' },
       { kunci: 'nomor_admin_wa', nilai: '081200000002', keterangan: 'Nomor WhatsApp admin untuk bantuan pelanggan' },
       { kunci: 'kebijakan_ganti_rugi', nilai: 'Penggantian maksimal 10x biaya cuci atau Rp 250.000 per pesanan yang disertai bukti foto serah-terima.', keterangan: 'Teks kebijakan ganti rugi yang disetujui pelanggan saat memesan' },
+      { kunci: 'wilayah_terbatas_aktif', nilai: 'ya', keterangan: 'Batasi jangkauan layanan hanya ke wilayah aktif yang disetujui Super Admin (ya/tidak)' },
+      { kunci: 'wilayah_nama', nilai: 'Surabaya Utara (Fokus Kec. Semampir)', keterangan: 'Nama zona layanan aktif yang tampil kepada pengguna' },
+      { kunci: 'wilayah_pusat_lat', nilai: -7.2325, keterangan: 'Latitude titik pusat jangkauan (Kec. Semampir, Surabaya Utara)' },
+      { kunci: 'wilayah_pusat_lng', nilai: 112.7485, keterangan: 'Longitude titik pusat jangkauan (Kec. Semampir, Surabaya Utara)' },
+      { kunci: 'wilayah_radius_km', nilai: 3.5, keterangan: 'Radius maksimal penjemputan dari titik pusat (km)' },
+      { kunci: 'wilayah_kecamatan_diizinkan', nilai: 'Semampir', keterangan: 'Daftar kecamatan yang dibuka (pisahkan dengan koma)' },
     ],
     Mitra: [
       {
         id_mitra: 'M0001',
         id_pengguna: 'U0004',
         nama_usaha: 'Laundry Bersih Kilat',
-        alamat: 'Jl. Kebon Kacang Raya No. 18, Tanah Abang, Jakarta Pusat',
-        lat: -6.1931,
-        lng: 106.8199,
+        alamat: 'Jl. Nyamplungan No. 18, Kec. Semampir, Surabaya Utara',
+        lat: -7.2328,
+        lng: 112.7482,
         jam_buka: '00:00',
         jam_tutup: '23:59',
         kapasitas_harian_kg: 120,
@@ -168,9 +174,9 @@ function createInitialDb(): DbData {
         id_mitra: 'M0002',
         id_pengguna: 'U0007',
         nama_usaha: 'Laundry Segar Wangi',
-        alamat: 'Jl. Bendungan Hilir No. 45, Jakarta Pusat',
-        lat: -6.2122,
-        lng: 106.8115,
+        alamat: 'Jl. Wonokusumo No. 45, Kec. Semampir, Surabaya Utara',
+        lat: -7.2275,
+        lng: 112.7525,
         jam_buka: '00:00',
         jam_tutup: '23:59',
         kapasitas_harian_kg: 90,
@@ -197,11 +203,11 @@ function createInitialDb(): DbData {
         nama: 'Budi Kurir',
         telepon: '081200000003',
         kendaraan: 'Motor Honda Beat',
-        plat: 'B 4321 XYZ',
+        plat: 'L 4321 SB',
         status_verifikasi: 'terverifikasi',
         status_online: 'online',
-        lat_terakhir: -6.1975,
-        lng_terakhir: 106.8211,
+        lat_terakhir: -7.2342,
+        lng_terakhir: 112.7491,
         saldo: 48000,
       },
       {
@@ -210,11 +216,11 @@ function createInitialDb(): DbData {
         nama: 'Andi Kurir',
         telepon: '081200000006',
         kendaraan: 'Motor Yamaha NMAX',
-        plat: 'B 6789 ABC',
+        plat: 'L 6789 SU',
         status_verifikasi: 'terverifikasi',
         status_online: 'online',
-        lat_terakhir: -6.205,
-        lng_terakhir: 106.815,
+        lat_terakhir: -7.2295,
+        lng_terakhir: 112.751,
         saldo: 24000,
       },
     ],
@@ -225,10 +231,10 @@ function createInitialDb(): DbData {
         id_pelanggan: 'U0005',
         nama_pelanggan: 'Bu Sari',
         telepon: '081200000005',
-        alamat_teks: 'Jl. Thamrin Residence Tower B No. 12, Jakarta Pusat',
-        patokan: 'Titip di lobi resepsionis Tower B',
-        lat: -6.1952,
-        lng: 106.8204,
+        alamat_teks: 'Jl. Pegirian No. 12, Kec. Semampir, Surabaya Utara',
+        patokan: 'Sebelah toko bangunan Pegirian',
+        lat: -7.2335,
+        lng: 112.7498,
         layanan: 'L0002',
         ukuran_perkiraan: 'sedang',
         berat_perkiraan_kg: 5,
@@ -259,10 +265,10 @@ function createInitialDb(): DbData {
         id_pelanggan: 'U0005',
         nama_pelanggan: 'Bu Sari',
         telepon: '081200000005',
-        alamat_teks: 'Jl. Sabang No. 27, Menteng, Jakarta Pusat',
-        patokan: 'Pagar hitam sebelah toko kue',
-        lat: -6.1865,
-        lng: 106.8245,
+        alamat_teks: 'Jl. Sultan Iskandar Muda No. 27, Ujung, Kec. Semampir, Surabaya Utara',
+        patokan: 'Pagar hitam sebelah warung',
+        lat: -7.2268,
+        lng: 112.7465,
         layanan: 'L0001',
         ukuran_perkiraan: 'kecil',
         berat_perkiraan_kg: 3,
@@ -293,10 +299,10 @@ function createInitialDb(): DbData {
         id_pelanggan: 'U0005',
         nama_pelanggan: 'Bu Sari',
         telepon: '081200000005',
-        alamat_teks: 'Jl. Thamrin Residence Tower B No. 12, Jakarta Pusat',
-        patokan: 'Lobi Tower B',
-        lat: -6.1952,
-        lng: 106.8204,
+        alamat_teks: 'Jl. Pegirian No. 12, Kec. Semampir, Surabaya Utara',
+        patokan: 'Depan gapura RT 03',
+        lat: -7.2335,
+        lng: 112.7498,
         layanan: 'L0001',
         ukuran_perkiraan: 'sedang',
         berat_perkiraan_kg: 5,
@@ -321,6 +327,114 @@ function createInitialDb(): DbData {
         rating: 5,
         komentar: 'Cepat, bersih, dan wangi!',
       },
+      {
+        id_pesanan: 'P0004',
+        waktu_dibuat: nowStr(-1 * 24 * 60),
+        id_pelanggan: 'U0005',
+        nama_pelanggan: 'Bu Sari',
+        telepon: '081200000005',
+        alamat_teks: 'Jl. Pegirian No. 12, Kec. Semampir, Surabaya Utara',
+        patokan: 'Depan gapura RT 03',
+        lat: -7.2335,
+        lng: 112.7498,
+        layanan: 'L0003',
+        ukuran_perkiraan: 'kecil',
+        berat_perkiraan_kg: 3,
+        berat_jemput_kg: 3.5,
+        berat_mitra_kg: 3.5,
+        selisih_persen: 0,
+        jumlah_potong: '',
+        catatan: 'Butuh cepat',
+        foto_pelanggan_url: '',
+        jendela_jemput: '1 hari lalu',
+        estimasi_kembali: '',
+        id_mitra: 'M0002',
+        id_driver: 'D0002',
+        status: STATUS.SELESAI,
+        harga_perkiraan: 52500,
+        biaya_antar: 5000,
+        diskon: 0,
+        total_final: 57500,
+        metode_bayar: 'qris',
+        status_bayar: 'lunas',
+        referensi_bayar: 'QRIS-NYUCI-88412',
+        waktu_lunas: nowStr(-1 * 24 * 60 + 45),
+        kode_serah: '6120',
+        rating: 5,
+        komentar: 'Ekspres tepat waktu.',
+      },
+      {
+        id_pesanan: 'P0005',
+        waktu_dibuat: nowStr(-2 * 24 * 60),
+        id_pelanggan: 'U0005',
+        nama_pelanggan: 'Bu Sari',
+        telepon: '081200000005',
+        alamat_teks: 'Jl. Sultan Iskandar Muda No. 27, Ujung, Kec. Semampir, Surabaya Utara',
+        patokan: 'Pagar hitam',
+        lat: -7.2268,
+        lng: 112.7465,
+        layanan: 'L0004',
+        ukuran_perkiraan: '',
+        berat_perkiraan_kg: '',
+        berat_jemput_kg: 4,
+        berat_mitra_kg: 4,
+        selisih_persen: 0,
+        jumlah_potong: 3,
+        catatan: 'Bedcover king size',
+        foto_pelanggan_url: '',
+        jendela_jemput: '2 hari lalu',
+        estimasi_kembali: '',
+        id_mitra: 'M0001',
+        id_driver: 'D0001',
+        status: STATUS.SELESAI,
+        harga_perkiraan: 45000,
+        biaya_antar: 5000,
+        diskon: 0,
+        total_final: 50000,
+        metode_bayar: 'ewallet',
+        status_bayar: 'lunas',
+        referensi_bayar: 'GOPAY-99301',
+        waktu_lunas: nowStr(-2 * 24 * 60 + 30),
+        kode_serah: '3319',
+        rating: 4,
+        komentar: '',
+      },
+      {
+        id_pesanan: 'P0006',
+        waktu_dibuat: nowStr(-4 * 24 * 60),
+        id_pelanggan: 'U0005',
+        nama_pelanggan: 'Bu Sari',
+        telepon: '081200000005',
+        alamat_teks: 'Jl. Sidotopo Wetan No. 19, Kec. Semampir, Surabaya Utara',
+        patokan: 'Dekat masjid Sidotopo',
+        lat: -7.2312,
+        lng: 112.7538,
+        layanan: 'L0002',
+        ukuran_perkiraan: 'besar',
+        berat_perkiraan_kg: 8,
+        berat_jemput_kg: 8.2,
+        berat_mitra_kg: 8.2,
+        selisih_persen: 0,
+        jumlah_potong: '',
+        catatan: '',
+        foto_pelanggan_url: '',
+        jendela_jemput: '4 hari lalu',
+        estimasi_kembali: '',
+        id_mitra: 'M0002',
+        id_driver: 'D0002',
+        status: STATUS.SELESAI,
+        harga_perkiraan: 82000,
+        biaya_antar: 5000,
+        diskon: 0,
+        total_final: 87000,
+        metode_bayar: 'va',
+        status_bayar: 'lunas',
+        referensi_bayar: 'VA-BCA-44210',
+        waktu_lunas: nowStr(-4 * 24 * 60 + 60),
+        kode_serah: '8820',
+        rating: 5,
+        komentar: '',
+      },
     ],
     Tugas: [
       {
@@ -333,6 +447,50 @@ function createInitialDb(): DbData {
         dibuat: nowStr(-10),
         diterima: '',
         selesai: '',
+      },
+      {
+        id_tugas: 'T0002',
+        id_pesanan: 'P0003',
+        jenis: 'antar_ke_pelanggan',
+        id_driver: 'D0001',
+        status: 'selesai',
+        upah: 6000,
+        dibuat: nowStr(-120),
+        diterima: nowStr(-90),
+        selesai: nowStr(-60),
+      },
+      {
+        id_tugas: 'T0003',
+        id_pesanan: 'P0004',
+        jenis: 'antar_ke_pelanggan',
+        id_driver: 'D0002',
+        status: 'selesai',
+        upah: 6000,
+        dibuat: nowStr(-1 * 24 * 60),
+        diterima: nowStr(-1 * 24 * 60 + 15),
+        selesai: nowStr(-1 * 24 * 60 + 90),
+      },
+      {
+        id_tugas: 'T0004',
+        id_pesanan: 'P0005',
+        jenis: 'antar_ke_pelanggan',
+        id_driver: 'D0001',
+        status: 'selesai',
+        upah: 6000,
+        dibuat: nowStr(-2 * 24 * 60),
+        diterima: nowStr(-2 * 24 * 60 + 20),
+        selesai: nowStr(-2 * 24 * 60 + 120),
+      },
+      {
+        id_tugas: 'T0005',
+        id_pesanan: 'P0006',
+        jenis: 'antar_ke_pelanggan',
+        id_driver: 'D0002',
+        status: 'selesai',
+        upah: 6000,
+        dibuat: nowStr(-4 * 24 * 60),
+        diterima: nowStr(-4 * 24 * 60 + 20),
+        selesai: nowStr(-4 * 24 * 60 + 140),
       },
     ],
     BuktiFoto: [],
@@ -357,9 +515,40 @@ function createInitialDb(): DbData {
         id_bayar: 'Y0001',
         id_pesanan: 'P0003',
         metode: 'tunai',
+        kanal: 'Tunai di Kurir',
         jumlah: 45000,
         status: 'tunai_di_driver',
         waktu: nowStr(-60),
+      },
+      {
+        id_bayar: 'Y0002',
+        id_pesanan: 'P0004',
+        metode: 'qris',
+        kanal: 'QRIS',
+        jumlah: 57500,
+        status: 'lunas',
+        referensi: 'QRIS-NYUCI-88412',
+        waktu: nowStr(-1 * 24 * 60 + 45),
+      },
+      {
+        id_bayar: 'Y0003',
+        id_pesanan: 'P0005',
+        metode: 'ewallet',
+        kanal: 'GoPay',
+        jumlah: 50000,
+        status: 'lunas',
+        referensi: 'GOPAY-99301',
+        waktu: nowStr(-2 * 24 * 60 + 30),
+      },
+      {
+        id_bayar: 'Y0004',
+        id_pesanan: 'P0006',
+        metode: 'va',
+        kanal: 'BCA Virtual Account',
+        jumlah: 87000,
+        status: 'lunas',
+        referensi: 'VA-BCA-44210',
+        waktu: nowStr(-4 * 24 * 60 + 60),
       },
     ],
     Promo: [],
@@ -378,6 +567,62 @@ function loadDb(): DbData {
       if (parsed && Array.isArray(parsed.Pengguna) && Array.isArray(parsed.Pesanan)) {
         parsed.Sesi = parsed.Sesi || {};
         parsed.FotoStore = parsed.FotoStore || {};
+        const fresh = createInitialDb();
+        let changed = false;
+
+        // Seed multi-day historical records if upgrading from initial 3-order DB
+        if (parsed.Pesanan.length <= 3 && !parsed.Pesanan.some((p) => p.id_pesanan === 'P0004')) {
+          for (const extraOrder of fresh.Pesanan.slice(3)) {
+            parsed.Pesanan.push(extraOrder);
+          }
+          for (const extraPay of fresh.Pembayaran.slice(1)) {
+            parsed.Pembayaran.push(extraPay);
+          }
+          for (const extraTask of fresh.Tugas.slice(1)) {
+            parsed.Tugas.push(extraTask);
+          }
+          changed = true;
+        }
+
+        // Auto-inject Super Admin coverage restriction settings if absent
+        for (const pg of fresh.Pengaturan) {
+          if (!parsed.Pengaturan.some((x) => String(x.kunci) === String(pg.kunci))) {
+            parsed.Pengaturan.push(pg);
+            changed = true;
+          }
+        }
+
+        // Migrate legacy Jakarta seed coordinates to Surabaya Utara / Kec. Semampir
+        for (const seedM of fresh.Mitra) {
+          const cur = parsed.Mitra.find((m) => String(m.id_mitra) === String(seedM.id_mitra));
+          if (cur && angka(cur.lat, 0) > -7.0) {
+            cur.alamat = seedM.alamat;
+            cur.lat = seedM.lat;
+            cur.lng = seedM.lng;
+            changed = true;
+          }
+        }
+        for (const seedD of fresh.Driver) {
+          const cur = parsed.Driver.find((d) => String(d.id_driver) === String(seedD.id_driver));
+          if (cur && angka(cur.lat_terakhir, 0) > -7.0) {
+            cur.plat = seedD.plat;
+            cur.lat_terakhir = seedD.lat_terakhir;
+            cur.lng_terakhir = seedD.lng_terakhir;
+            changed = true;
+          }
+        }
+        for (const seedP of fresh.Pesanan) {
+          const cur = parsed.Pesanan.find((p) => String(p.id_pesanan) === String(seedP.id_pesanan));
+          if (cur && angka(cur.lat, 0) > -7.0) {
+            cur.alamat_teks = seedP.alamat_teks;
+            cur.patokan = seedP.patokan;
+            cur.lat = seedP.lat;
+            cur.lng = seedP.lng;
+            changed = true;
+          }
+        }
+
+        if (changed) saveDb(parsed);
         return parsed;
       }
     }
@@ -412,6 +657,55 @@ function pengaturanMap(): Record<string, unknown> {
     out[String(r.kunci)] = r.nilai;
   }
   return out;
+}
+
+function buildInfoPublik() {
+  const c = pengaturanMap();
+  const rawAktif = String(c.wilayah_terbatas_aktif ?? 'ya').trim().toLowerCase();
+  const terbatasAktif = rawAktif !== 'tidak' && rawAktif !== 'false' && rawAktif !== '0';
+  const rawKec = String(c.wilayah_kecamatan_diizinkan ?? 'Semampir');
+  const kecList = rawKec
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return {
+    kebijakan_ganti_rugi: String(c.kebijakan_ganti_rugi || ''),
+    nomor_admin_wa: normTel(c.nomor_admin_wa),
+    biaya_jemput_antar_dasar: angka(c.biaya_jemput_antar_dasar, 0),
+    minimum_order: angka(c.minimum_order, 0),
+    wilayah_terbatas_aktif: terbatasAktif,
+    wilayah_nama: String(c.wilayah_nama || 'Surabaya Utara (Fokus Kec. Semampir)'),
+    wilayah_pusat_lat: angka(c.wilayah_pusat_lat, -7.2325),
+    wilayah_pusat_lng: angka(c.wilayah_pusat_lng, 112.7485),
+    wilayah_radius_km: angka(c.wilayah_radius_km, 3.5),
+    wilayah_kecamatan_diizinkan: kecList.length ? kecList : ['Semampir'],
+  };
+}
+
+function validasiWilayahJangkauan(lat: number, lng: number, kecamatanRaw?: unknown): void {
+  const info = buildInfoPublik();
+  if (!info.wilayah_terbatas_aktif) return;
+
+  const kec = String(kecamatanRaw || '').trim();
+  if (kec) {
+    const allowed = info.wilayah_kecamatan_diizinkan.some((item) => {
+      const a = item.toLowerCase();
+      const b = kec.toLowerCase();
+      return a === b || b.includes(a);
+    });
+    if (!allowed) {
+      throw new Error(
+        `Maaf, untuk sementara Nyuci.in hanya beroperasi di ${info.wilayah_nama} (Kecamatan: ${info.wilayah_kecamatan_diizinkan.join(', ')}). Wilayah "${kec}" belum dibuka oleh Super Admin.`,
+      );
+    }
+  }
+
+  const jarak = jarakKm(lat, lng, info.wilayah_pusat_lat, info.wilayah_pusat_lng);
+  if (jarak > info.wilayah_radius_km) {
+    throw new Error(
+      `Lokasi Anda berjarak ${jarak.toFixed(1)} km dari pusat layanan ${info.wilayah_nama} (batas ${info.wilayah_radius_km} km). Jangkauan wilayah lain sementara belum dibuka.`,
+    );
+  }
 }
 
 function addLog(u: SessionUser | null, aksi: string, tabel: string, id: string, sebelum: unknown, sesudah: unknown): void {
@@ -611,6 +905,7 @@ function buatPesanan(
   if (Number.isNaN(lat) || Number.isNaN(lng) || d.lat === '' || d.lng === '' || d.lat === undefined) {
     throw new Error('Titik lokasi belum dipilih');
   }
+  validasiWilayahJangkauan(lat, lng, d.kecamatan);
   const lay = db.Layanan.find(
     (x) => String(x.id_layanan) === String(d.id_layanan) && x.aktif === 'ya',
   );
@@ -699,6 +994,20 @@ const AKSI: Record<string, ActionHandler> = {
     if (tel.length < 9) throw new Error('Nomor HP tidak benar');
     if (!/^\d{4,6}$/.test(kode)) throw new Error('Kode akses harus 4 sampai 6 angka');
     if (!String(d.nama || '').trim()) throw new Error('Nama belum diisi');
+    const info = buildInfoPublik();
+    if (info.wilayah_terbatas_aktif && d.kecamatan) {
+      const kec = String(d.kecamatan).trim();
+      const allowed = info.wilayah_kecamatan_diizinkan.some((item) => {
+        const a = item.toLowerCase();
+        const b = kec.toLowerCase();
+        return a === b || b.includes(a);
+      });
+      if (!allowed) {
+        throw new Error(
+          `Pendaftaran sementara hanya dibuka untuk ${info.wilayah_nama} (Kecamatan: ${info.wilayah_kecamatan_diizinkan.join(', ')}).`,
+        );
+      }
+    }
     if (db.Pengguna.some((x) => normTel(x.telepon) === tel)) {
       throw new Error('Nomor ini sudah terdaftar. Silakan masuk.');
     }
@@ -716,15 +1025,7 @@ const AKSI: Record<string, ActionHandler> = {
   keluar: () => true,
   saya: (_d, u) => u,
   layanan_daftar: () => db.Layanan.filter((x) => x.aktif === 'ya'),
-  info_publik: () => {
-    const c = pengaturanMap();
-    return {
-      kebijakan_ganti_rugi: String(c.kebijakan_ganti_rugi || ''),
-      nomor_admin_wa: normTel(c.nomor_admin_wa),
-      biaya_jemput_antar_dasar: angka(c.biaya_jemput_antar_dasar, 0),
-      minimum_order: angka(c.minimum_order, 0),
-    };
-  },
+  info_publik: () => buildInfoPublik(),
   foto_ambil: (d, u) => {
     const p = ambilPesanan(d.id_pesanan);
     if (!bolehLihat(p, u)) throw new Error('Anda tidak boleh melihat foto ini');
@@ -969,21 +1270,125 @@ const AKSI: Record<string, ActionHandler> = {
     if (!d.foto_base64) throw new Error('Foto bukti diterima wajib');
     simpanBukti(String(p.id_pesanan), 'antar', d.foto_base64, null, '', u);
     const total = angka(p.harga_perkiraan, 0) + angka(p.biaya_antar, 0) - angka(p.diskon, 0);
+    const sudahLunas = p.status_bayar === 'lunas';
     const tunai = p.metode_bayar === 'tunai';
+    const nextStatusBayar = sudahLunas ? 'lunas' : tunai ? 'tunai_di_driver' : 'menunggu';
     setStatus(p, STATUS.SELESAI, u, {
       total_final: total,
-      status_bayar: tunai ? 'tunai_di_driver' : 'menunggu',
+      status_bayar: nextStatusBayar,
     });
-    db.Pembayaran.push({
-      id_bayar: idBaru('Pembayaran', 'Y', 'id_bayar'),
-      id_pesanan: p.id_pesanan,
-      metode: p.metode_bayar,
-      jumlah: total,
-      status: tunai ? 'tunai_di_driver' : 'menunggu',
-      waktu: nowStr(),
-    });
+    if (!sudahLunas) {
+      db.Pembayaran.push({
+        id_bayar: idBaru('Pembayaran', 'Y', 'id_bayar'),
+        id_pesanan: p.id_pesanan,
+        metode: p.metode_bayar,
+        kanal: tunai ? 'Tunai di Kurir' : String(p.metode_bayar || 'digital').toUpperCase(),
+        jumlah: total,
+        status: nextStatusBayar,
+        waktu: nowStr(),
+      });
+    }
     tugasSelesai(String(p.id_pesanan), 'antar_ke_pelanggan');
-    return { status: STATUS.SELESAI, total_final: total };
+    return { status: STATUS.SELESAI, total_final: total, status_bayar: nextStatusBayar };
+  },
+  pembayaran_buat_tagihan: (d, u) => {
+    const p = ambilPesanan(d.id_pesanan);
+    if (!bolehLihat(p, u)) throw new Error('Anda tidak punya akses ke pesanan ini');
+    if (p.status === STATUS.BATAL) throw new Error('Pesanan sudah dibatalkan');
+    if (p.status_bayar === 'lunas') {
+      const existingPaid = db.Pembayaran.find(
+        (x) => String(x.id_pesanan) === String(p.id_pesanan) && x.status === 'lunas',
+      );
+      if (existingPaid) return existingPaid;
+    }
+    const metode = ['qris', 'ewallet', 'va'].includes(String(d.metode || p.metode_bayar))
+      ? String(d.metode || p.metode_bayar)
+      : 'qris';
+    const kanal = String(
+      d.kanal ||
+        (metode === 'qris' ? 'QRIS' : metode === 'ewallet' ? 'GoPay' : 'BCA Virtual Account'),
+    );
+    p.metode_bayar = metode;
+    const jumlah =
+      angka(p.total_final, 0) ||
+      angka(p.harga_perkiraan, 0) + angka(p.biaya_antar, 0) - angka(p.diskon, 0);
+    const numId = String(p.id_pesanan).replace(/\D/g, '').padStart(4, '0');
+    const kodeBayar =
+      metode === 'va'
+        ? `8801${numId}${String(p.telepon || '0812').slice(-6)}`
+        : metode === 'ewallet'
+          ? `EW-${numId}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`
+          : `QRIS-NYUCI-${numId}-${jumlah}`;
+    const qrPayload = `00020101021226580014ID.CO.NYUCI.IN011593600503000${numId}520472115303360540${jumlah}5802ID5908NYUCI.IN6007JAKARTA62100506${p.id_pesanan}6304`;
+
+    let tagihan = db.Pembayaran.find(
+      (x) => String(x.id_pesanan) === String(p.id_pesanan) && x.status === 'menunggu',
+    );
+    if (tagihan) {
+      tagihan.metode = metode;
+      tagihan.kanal = kanal;
+      tagihan.jumlah = jumlah;
+      tagihan.kode_bayar = kodeBayar;
+      tagihan.qr_payload = qrPayload;
+      tagihan.batas_waktu = nowStr(60);
+    } else {
+      tagihan = {
+        id_bayar: idBaru('Pembayaran', 'Y', 'id_bayar'),
+        id_pesanan: p.id_pesanan,
+        metode,
+        kanal,
+        jumlah,
+        kode_bayar: kodeBayar,
+        qr_payload: qrPayload,
+        status: 'menunggu',
+        batas_waktu: nowStr(60),
+        waktu: nowStr(),
+      };
+      db.Pembayaran.push(tagihan);
+    }
+    p.status_bayar = 'menunggu';
+    addLog(u, 'tagihan_digital', 'Pembayaran', String(tagihan.id_bayar), '', `${metode}:${jumlah}`);
+    return tagihan;
+  },
+  pembayaran_konfirmasi: (d, u) => {
+    const p = ambilPesanan(d.id_pesanan);
+    if (!bolehLihat(p, u)) throw new Error('Anda tidak punya akses ke pesanan ini');
+    const jumlah =
+      angka(p.total_final, 0) ||
+      angka(p.harga_perkiraan, 0) + angka(p.biaya_antar, 0) - angka(p.diskon, 0);
+    let tagihan = db.Pembayaran.find(
+      (x) =>
+        String(x.id_pesanan) === String(p.id_pesanan) &&
+        (!d.id_bayar || String(x.id_bayar) === String(d.id_bayar)),
+    );
+    const ref = `PAY-${String(p.id_pesanan)}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const waktuLunas = nowStr();
+    if (!tagihan) {
+      tagihan = {
+        id_bayar: idBaru('Pembayaran', 'Y', 'id_bayar'),
+        id_pesanan: p.id_pesanan,
+        metode: d.metode || p.metode_bayar || 'qris',
+        kanal: d.kanal || 'QRIS',
+        jumlah,
+        kode_bayar: ref,
+        qr_payload: '',
+        status: 'lunas',
+        referensi: ref,
+        waktu: waktuLunas,
+        waktu_lunas: waktuLunas,
+      };
+      db.Pembayaran.push(tagihan);
+    } else {
+      tagihan.status = 'lunas';
+      tagihan.jumlah = jumlah;
+      tagihan.referensi = ref;
+      tagihan.waktu_lunas = waktuLunas;
+    }
+    p.status_bayar = 'lunas';
+    p.referensi_bayar = ref;
+    p.waktu_lunas = waktuLunas;
+    addLog(u, 'lunas_digital', 'Pesanan', String(p.id_pesanan), 'menunggu', ref);
+    return tagihan;
   },
   lapor_kendala: (d, u) => {
     const p = ambilPesanan(d.id_pesanan);
@@ -1290,6 +1695,390 @@ const AKSI: Record<string, ActionHandler> = {
       tiket_terbuka: db.Tiket.filter((t) => t.status !== 'selesai').length,
     };
   },
+  super_analisa_pendapatan: (d) => {
+    const periode = (['semua', '7hari', 'hari_ini'].includes(String(d.periode))
+      ? String(d.periode)
+      : 'semua') as 'semua' | '7hari' | 'hari_ini';
+
+    const todayStr = nowStr().slice(0, 10);
+    const sevenDaysAgo = new Date(Date.now() - 6 * 86400000 + 7 * 3600000);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const cutoff7d = `${sevenDaysAgo.getUTCFullYear()}-${pad(sevenDaysAgo.getUTCMonth() + 1)}-${pad(sevenDaysAgo.getUTCDate())}`;
+
+    const dalamPeriode = (waktu: unknown) => {
+      const tgl = String(waktu || '').slice(0, 10);
+      if (periode === 'hari_ini') return tgl === todayStr;
+      if (periode === '7hari') return tgl >= cutoff7d;
+      return true;
+    };
+
+    const pesananPeriode = db.Pesanan.filter(
+      (p) => p.status !== STATUS.BATAL && dalamPeriode(p.waktu_dibuat),
+    );
+    const pesananRealisasi = pesananPeriode.filter(
+      (p) => p.status === STATUS.SELESAI || p.status_bayar === 'lunas',
+    );
+    const pesananPipeline = pesananPeriode.filter(
+      (p) => p.status !== STATUS.SELESAI && p.status_bayar !== 'lunas',
+    );
+
+    let pendapatanCuci = 0;
+    let pendapatanAntar = 0;
+    let totalKotor = 0;
+    let estimasiKomisiPlatform = 0;
+    let totalLunasDigital = 0;
+    let totalTunai = 0;
+
+    const mitraMap: Record<
+      string,
+      {
+        id_mitra: string;
+        nama_usaha: string;
+        jumlah_pesanan: number;
+        pendapatan_cuci: number;
+        bagi_hasil_persen: number;
+        komisi_platform: number;
+        hak_mitra: number;
+      }
+    > = {};
+
+    for (const m of db.Mitra) {
+      mitraMap[String(m.id_mitra)] = {
+        id_mitra: String(m.id_mitra),
+        nama_usaha: String(m.nama_usaha),
+        jumlah_pesanan: 0,
+        pendapatan_cuci: 0,
+        bagi_hasil_persen: angka(m.bagi_hasil_persen, 15),
+        komisi_platform: 0,
+        hak_mitra: 0,
+      };
+    }
+
+    const layananMap: Record<
+      string,
+      {
+        id_layanan: string;
+        nama: string;
+        satuan: string;
+        jumlah_pesanan: number;
+        total_unit: number;
+        pendapatan: number;
+        persen: number;
+      }
+    > = {};
+
+    for (const l of db.Layanan) {
+      layananMap[String(l.id_layanan)] = {
+        id_layanan: String(l.id_layanan),
+        nama: String(l.nama),
+        satuan: String(l.satuan),
+        jumlah_pesanan: 0,
+        total_unit: 0,
+        pendapatan: 0,
+        persen: 0,
+      };
+    }
+
+    const metodeLabels: Record<string, string> = {
+      tunai: 'Tunai di Kurir',
+      qris: 'QRIS',
+      ewallet: 'E-Wallet',
+      va: 'Virtual Account',
+    };
+    const metodeMap: Record<
+      string,
+      { metode: string; label: string; jumlah_transaksi: number; total: number; lunas: number }
+    > = {
+      tunai: { metode: 'tunai', label: metodeLabels.tunai, jumlah_transaksi: 0, total: 0, lunas: 0 },
+      qris: { metode: 'qris', label: metodeLabels.qris, jumlah_transaksi: 0, total: 0, lunas: 0 },
+      ewallet: { metode: 'ewallet', label: metodeLabels.ewallet, jumlah_transaksi: 0, total: 0, lunas: 0 },
+      va: { metode: 'va', label: metodeLabels.va, jumlah_transaksi: 0, total: 0, lunas: 0 },
+    };
+
+    for (const p of pesananRealisasi) {
+      const cuci = Math.max(0, angka(p.harga_perkiraan, 0) - angka(p.diskon, 0));
+      const antar = angka(p.biaya_antar, 0);
+      const total = angka(p.total_final, 0) || cuci + antar;
+
+      pendapatanCuci += cuci;
+      pendapatanAntar += antar;
+      totalKotor += total;
+
+      const mKey = String(p.id_mitra || '');
+      const mInfo = mitraMap[mKey];
+      const persenBagi = mInfo ? mInfo.bagi_hasil_persen : 15;
+      const komisi = Math.round((cuci * persenBagi) / 100);
+      estimasiKomisiPlatform += komisi;
+
+      if (mInfo) {
+        mInfo.jumlah_pesanan += 1;
+        mInfo.pendapatan_cuci += cuci;
+        mInfo.komisi_platform += komisi;
+        mInfo.hak_mitra += cuci - komisi;
+      }
+
+      const lKey = String(p.layanan || '');
+      if (layananMap[lKey]) {
+        const lay = layananMap[lKey];
+        lay.jumlah_pesanan += 1;
+        lay.total_unit +=
+          lay.satuan === 'potong'
+            ? angka(p.jumlah_potong, 0)
+            : angka(p.berat_mitra_kg, angka(p.berat_jemput_kg, angka(p.berat_perkiraan_kg, 0)));
+        lay.pendapatan += total;
+      }
+
+      const met = String(p.metode_bayar || 'tunai');
+      if (!metodeMap[met]) {
+        metodeMap[met] = {
+          metode: met,
+          label: metodeLabels[met] || met.toUpperCase(),
+          jumlah_transaksi: 0,
+          total: 0,
+          lunas: 0,
+        };
+      }
+      metodeMap[met].jumlah_transaksi += 1;
+      metodeMap[met].total += total;
+      if (p.status_bayar === 'lunas' || p.status_bayar === 'tunai_di_driver') {
+        metodeMap[met].lunas += total;
+      }
+
+      if (met === 'tunai') totalTunai += total;
+      else if (p.status_bayar === 'lunas') totalLunasDigital += total;
+    }
+
+    const totalUpahDriver = db.Tugas.filter(
+      (t) => t.status === 'selesai' && dalamPeriode(t.selesai || t.dibuat),
+    ).reduce((acc, t) => acc + angka(t.upah, 0), 0);
+
+    const pipelineBerjalan = pesananPipeline.reduce(
+      (acc, p) => acc + angka(p.harga_perkiraan, 0) + angka(p.biaya_antar, 0) - angka(p.diskon, 0),
+      0,
+    );
+
+    const perLayanan = Object.values(layananMap).map((l) => ({
+      ...l,
+      total_unit: Math.round(l.total_unit * 10) / 10,
+      persen: totalKotor > 0 ? Math.round((l.pendapatan / totalKotor) * 1000) / 10 : 0,
+    }));
+    perLayanan.sort((a, b) => b.pendapatan - a.pendapatan);
+
+    const perMitra = Object.values(mitraMap).sort((a, b) => b.pendapatan_cuci - a.pendapatan_cuci);
+
+    const trenHarian: Array<{
+      tanggal: string;
+      label: string;
+      jumlah_pesanan: number;
+      pendapatan: number;
+      digital: number;
+      tunai: number;
+    }> = [];
+    for (let offset = 6; offset >= 0; offset--) {
+      const dt = new Date(Date.now() - offset * 86400000 + 7 * 3600000);
+      const ymd = `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+      const label = `${pad(dt.getUTCDate())}/${pad(dt.getUTCMonth() + 1)}`;
+      const rows = db.Pesanan.filter(
+        (p) =>
+          p.status !== STATUS.BATAL &&
+          (p.status === STATUS.SELESAI || p.status_bayar === 'lunas') &&
+          String(p.waktu_dibuat || '').slice(0, 10) === ymd,
+      );
+      let dayTotal = 0;
+      let dayDigital = 0;
+      let dayTunai = 0;
+      for (const r of rows) {
+        const val = angka(r.total_final, 0) || angka(r.harga_perkiraan, 0) + angka(r.biaya_antar, 0);
+        dayTotal += val;
+        if (r.metode_bayar === 'tunai') dayTunai += val;
+        else dayDigital += val;
+      }
+      trenHarian.push({
+        tanggal: ymd,
+        label,
+        jumlah_pesanan: rows.length,
+        pendapatan: dayTotal,
+        digital: dayDigital,
+        tunai: dayTunai,
+      });
+    }
+
+    return {
+      periode,
+      ringkasan: {
+        total_pendapatan_kotor: totalKotor,
+        pendapatan_cuci: pendapatanCuci,
+        pendapatan_antar: pendapatanAntar,
+        estimasi_komisi_platform: estimasiKomisiPlatform,
+        hak_mitra_bersih: pendapatanCuci - estimasiKomisiPlatform,
+        total_upah_driver: totalUpahDriver,
+        rata_rata_nilai_pesanan:
+          pesananRealisasi.length > 0 ? Math.round(totalKotor / pesananRealisasi.length) : 0,
+        jumlah_pesanan_pendapatan: pesananRealisasi.length,
+        pipeline_berjalan: pipelineBerjalan,
+        total_lunas_digital: totalLunasDigital,
+        total_tunai: totalTunai,
+      },
+      per_metode: Object.values(metodeMap),
+      per_layanan: perLayanan,
+      per_mitra: perMitra,
+      tren_harian: trenHarian,
+    };
+  },
+  pesanan_ekspor_sheet: () => {
+    const cols = [
+      'id_pesanan', 'waktu_dibuat', 'id_pelanggan', 'nama_pelanggan', 'telepon',
+      'alamat_teks', 'patokan', 'lat', 'lng', 'layanan', 'ukuran_perkiraan',
+      'berat_perkiraan_kg', 'jumlah_potong', 'catatan', 'foto_pelanggan_url',
+      'jendela_jemput', 'estimasi_kembali', 'id_mitra', 'id_driver', 'status',
+      'berat_jemput_kg', 'berat_mitra_kg', 'selisih_persen', 'harga_perkiraan',
+      'biaya_antar', 'diskon', 'total_final', 'metode_bayar', 'status_bayar',
+      'kode_serah', 'rating', 'komentar',
+    ];
+    const esc = (v: unknown) => {
+      const s = v === undefined || v === null ? '' : String(v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [
+      cols.join(','),
+      ...db.Pesanan.map((p) =>
+        cols.map((c) => esc((p as unknown as Record<string, unknown>)[c])).join(','),
+      ),
+    ];
+    return { csv: lines.join('\n'), jumlah: db.Pesanan.length };
+  },
+  pesanan_impor_sheet: (d) => {
+    const csv = String(d.csv || '').trim();
+    if (!csv) throw new Error('Isi CSV kosong');
+    const parseCsvLine = (line: string): string[] => {
+      const out: string[] = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          out.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    };
+    const lines = csv.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length < 2) throw new Error('CSV hanya berisi header tanpa baris pesanan');
+    const headers = parseCsvLine(lines[0]).map((h) => h.trim());
+    if (!headers.includes('id_pesanan')) {
+      throw new Error('Header CSV tidak cocok dengan format sheet Pesanan (kolom id_pesanan wajib ada)');
+    }
+    let inserted = 0;
+    let updated = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const vals = parseCsvLine(lines[i]);
+      const rowObj: Record<string, unknown> = {};
+      headers.forEach((h, idx) => {
+        rowObj[h] = vals[idx] ?? '';
+      });
+      const id = String(rowObj.id_pesanan || '').trim();
+      if (!id) continue;
+      const existing = db.Pesanan.find((p) => String(p.id_pesanan) === id);
+      const normalized = {
+        id_pesanan: id,
+        waktu_dibuat: String(rowObj.waktu_dibuat || nowStr()),
+        id_pelanggan: String(rowObj.id_pelanggan || ''),
+        nama_pelanggan: String(rowObj.nama_pelanggan || 'Pelanggan'),
+        telepon: normTel(rowObj.telepon),
+        alamat_teks: String(rowObj.alamat_teks || ''),
+        patokan: String(rowObj.patokan || ''),
+        lat: angka(rowObj.lat, -7.2325),
+        lng: angka(rowObj.lng, 112.7485),
+        layanan: String(rowObj.layanan || 'L0001'),
+        ukuran_perkiraan: String(rowObj.ukuran_perkiraan || ''),
+        berat_perkiraan_kg: rowObj.berat_perkiraan_kg === '' ? '' : angka(rowObj.berat_perkiraan_kg, 0),
+        jumlah_potong: rowObj.jumlah_potong === '' ? '' : angka(rowObj.jumlah_potong, 0),
+        catatan: String(rowObj.catatan || ''),
+        foto_pelanggan_url: String(rowObj.foto_pelanggan_url || ''),
+        jendela_jemput: String(rowObj.jendela_jemput || ''),
+        estimasi_kembali: String(rowObj.estimasi_kembali || ''),
+        id_mitra: String(rowObj.id_mitra || ''),
+        id_driver: String(rowObj.id_driver || ''),
+        status: String(rowObj.status || STATUS.DIPESAN),
+        berat_jemput_kg: rowObj.berat_jemput_kg === '' ? '' : angka(rowObj.berat_jemput_kg, 0),
+        berat_mitra_kg: rowObj.berat_mitra_kg === '' ? '' : angka(rowObj.berat_mitra_kg, 0),
+        selisih_persen: rowObj.selisih_persen === '' ? '' : angka(rowObj.selisih_persen, 0),
+        harga_perkiraan: angka(rowObj.harga_perkiraan, 0),
+        biaya_antar: angka(rowObj.biaya_antar, 0),
+        diskon: angka(rowObj.diskon, 0),
+        total_final: rowObj.total_final === '' ? '' : angka(rowObj.total_final, 0),
+        metode_bayar: String(rowObj.metode_bayar || 'tunai'),
+        status_bayar: String(rowObj.status_bayar || 'belum'),
+        kode_serah: String(rowObj.kode_serah || ''),
+        rating: rowObj.rating === '' ? '' : angka(rowObj.rating, 0),
+        komentar: String(rowObj.komentar || ''),
+      };
+      if (existing) {
+        Object.assign(existing, normalized);
+        updated++;
+      } else {
+        db.Pesanan.push(normalized);
+        inserted++;
+      }
+    }
+    return { inserted, updated, total: inserted + updated };
+  },
+  super_wilayah_set: (d, u) => {
+    const aktif = Boolean(d.wilayah_terbatas_aktif);
+    const nama = String(d.wilayah_nama || 'Surabaya Utara (Fokus Kec. Semampir)').trim();
+    const pusatLat = angka(d.wilayah_pusat_lat, -7.2325);
+    const pusatLng = angka(d.wilayah_pusat_lng, 112.7485);
+    const radiusKm = Math.max(0.5, angka(d.wilayah_radius_km, 3.5));
+    const kecArr = Array.isArray(d.wilayah_kecamatan_diizinkan)
+      ? d.wilayah_kecamatan_diizinkan.map((x) => String(x).trim()).filter(Boolean)
+      : String(d.wilayah_kecamatan_diizinkan || 'Semampir')
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean);
+
+    if (aktif && kecArr.length === 0) {
+      throw new Error('Pilih minimal satu kecamatan yang dibuka.');
+    }
+
+    const updates: Array<[string, string | number]> = [
+      ['wilayah_terbatas_aktif', aktif ? 'ya' : 'tidak'],
+      ['wilayah_nama', nama],
+      ['wilayah_pusat_lat', pusatLat],
+      ['wilayah_pusat_lng', pusatLng],
+      ['wilayah_radius_km', radiusKm],
+      ['wilayah_kecamatan_diizinkan', kecArr.join(', ')],
+    ];
+
+    for (const [kunci, nilai] of updates) {
+      const row = db.Pengaturan.find((x) => String(x.kunci) === kunci);
+      if (row) {
+        row.nilai = nilai;
+      } else {
+        db.Pengaturan.push({ kunci, nilai, keterangan: kunci });
+      }
+    }
+
+    addLog(
+      u,
+      'wilayah',
+      'Pengaturan',
+      'wilayah_jangkauan',
+      '',
+      JSON.stringify({ aktif, nama, radiusKm, kecArr }),
+    );
+    return buildInfoPublik();
+  },
 };
 
 const HAK: Record<string, string[]> = {
@@ -1305,6 +2094,8 @@ const HAK: Record<string, string[]> = {
   setuju_harga: ['pelanggan'],
   rating_beri: ['pelanggan'],
   komplain: ['pelanggan', 'admin', 'superadmin'],
+  pembayaran_buat_tagihan: ['pelanggan', 'admin', 'superadmin'],
+  pembayaran_konfirmasi: ['pelanggan', 'admin', 'superadmin'],
   driver_semua: ['driver'],
   mitra_semua: ['mitra'],
   admin_semua: ['admin', 'superadmin'],
@@ -1338,9 +2129,13 @@ const HAK: Record<string, string[]> = {
   admin_batal: ['admin', 'superadmin'],
   admin_tiket_daftar: ['admin', 'superadmin'],
   admin_tiket_ubah: ['admin', 'superadmin'],
+  pesanan_ekspor_sheet: ['admin', 'superadmin'],
+  pesanan_impor_sheet: ['admin', 'superadmin'],
   super_daftar: ['superadmin'],
   super_simpan: ['superadmin'],
   super_laporan: ['superadmin'],
+  super_analisa_pendapatan: ['superadmin'],
+  super_wilayah_set: ['superadmin'],
 };
 
 async function startServer() {
@@ -1350,6 +2145,75 @@ async function startServer() {
 
   app.get('/api/gas', (_req: Request, res: Response) => {
     res.json({ ok: true, pesan: 'API Nyuci.in aktif (Lingkungan Lokal)' });
+  });
+
+  app.post('/api/gas-test', async (req: Request, res: Response) => {
+    const rawTarget = String(req.body?.target || '').trim();
+    if (!rawTarget || rawTarget === '/api/gas') {
+      res.json({
+        ok: true,
+        resolvedUrl: '/api/gas',
+        pesan: 'Server Lokal Nyuci.in aktif dan siap digunakan.',
+      });
+      return;
+    }
+
+    let resolvedUrl = rawTarget;
+    if (/^AKfy[a-zA-Z0-9_-]{20,}$/.test(rawTarget)) {
+      resolvedUrl = `https://script.google.com/macros/s/${rawTarget}/exec`;
+    } else if (/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/?$/.test(rawTarget)) {
+      resolvedUrl = `${rawTarget.replace(/\/$/, '')}/exec`;
+    }
+
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+/.test(resolvedUrl)) {
+      res.json({
+        ok: false,
+        resolvedUrl,
+        pesan: 'Format ID Penerapan atau URL Apps Script tidak dikenali.',
+      });
+      return;
+    }
+
+    try {
+      const getRes = await fetch(resolvedUrl, { redirect: 'follow' });
+      const getText = await getRes.text();
+      if (getText.includes('accounts.google.com') || getText.includes('ServiceLogin')) {
+        res.json({
+          ok: false,
+          resolvedUrl,
+          needsAnyoneAccess: true,
+          pesan: 'Web App Apps Script membutuhkan akses publik ("Siapa saja" / Anyone).',
+        });
+        return;
+      }
+      if (getText.includes('Script function not found: doGet')) {
+        res.json({
+          ok: false,
+          resolvedUrl,
+          missingCodeGs: true,
+          pesan:
+            'Deployment Apps Script aktif & bisa dijangkau, tetapi file Code.gs (fungsi doGet & doPost) belum dipasang atau versi deployment belum diperbarui.',
+        });
+        return;
+      }
+      const parsed = JSON.parse(getText) as { ok?: boolean; pesan?: string; spreadsheet?: string };
+      if (parsed.ok) {
+        res.json({
+          ok: true,
+          resolvedUrl,
+          spreadsheet: parsed.spreadsheet || '',
+          pesan: `${parsed.pesan || 'Apps Script terhubung'}${parsed.spreadsheet ? ` · Sheet: ${parsed.spreadsheet}` : ''}`,
+        });
+        return;
+      }
+      res.json({ ok: false, resolvedUrl, pesan: 'Respons Apps Script tidak valid.' });
+    } catch (err) {
+      res.json({
+        ok: false,
+        resolvedUrl,
+        pesan: err instanceof Error ? err.message : 'Gagal menghubungi Google Apps Script.',
+      });
+    }
   });
 
   app.post('/api/gas', (req: Request, res: Response) => {
@@ -1362,7 +2226,7 @@ async function startServer() {
         return;
       }
       let user: SessionUser | null = null;
-      if (aksi !== 'login' && aksi !== 'daftar') {
+      if (aksi !== 'login' && aksi !== 'daftar' && aksi !== 'info_publik') {
         user = userDariToken(body?.token);
         if (!user) {
           res.json({ ok: false, error: 'Sesi habis. Silakan masuk lagi.', kode: 'SESI' });

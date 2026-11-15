@@ -153,6 +153,36 @@
       "kunci": "kebijakan_ganti_rugi",
       "nilai": "Penggantian maksimal 10x biaya cuci atau Rp 250.000 per pesanan yang disertai bukti foto serah-terima.",
       "keterangan": "Teks kebijakan ganti rugi yang disetujui pelanggan saat memesan"
+    },
+    {
+      "kunci": "wilayah_terbatas_aktif",
+      "nilai": "ya",
+      "keterangan": "Batasi jangkauan layanan hanya ke wilayah aktif yang disetujui Super Admin (ya/tidak)"
+    },
+    {
+      "kunci": "wilayah_nama",
+      "nilai": "Surabaya Utara (Fokus Kec. Semampir)",
+      "keterangan": "Nama zona layanan aktif yang tampil kepada pengguna"
+    },
+    {
+      "kunci": "wilayah_pusat_lat",
+      "nilai": -7.2325,
+      "keterangan": "Latitude titik pusat jangkauan (Kec. Semampir, Surabaya Utara)"
+    },
+    {
+      "kunci": "wilayah_pusat_lng",
+      "nilai": 112.7485,
+      "keterangan": "Longitude titik pusat jangkauan (Kec. Semampir, Surabaya Utara)"
+    },
+    {
+      "kunci": "wilayah_radius_km",
+      "nilai": 3.5,
+      "keterangan": "Radius maksimal penjemputan dari titik pusat (km)"
+    },
+    {
+      "kunci": "wilayah_kecamatan_diizinkan",
+      "nilai": "Semampir",
+      "keterangan": "Daftar kecamatan yang dibuka (pisahkan dengan koma)"
     }
   ],
   "Mitra": [
@@ -160,13 +190,13 @@
       "id_mitra": "M0001",
       "id_pengguna": "U0004",
       "nama_usaha": "Laundry Bersih Kilat",
-      "alamat": "Jl. Kebon Kacang Raya No. 18, Tanah Abang, Jakarta Pusat",
-      "lat": -6.1931,
-      "lng": 106.8199,
+      "alamat": "Jl. Nyamplungan No. 18, Kec. Semampir, Surabaya Utara",
+      "lat": -7.2328,
+      "lng": 112.7482,
       "jam_buka": "00:00",
       "jam_tutup": "23:59",
       "kapasitas_harian_kg": 120,
-      "kapasitas_terpakai_kg": 18,
+      "kapasitas_terpakai_kg": 21,
       "status_buka": "buka",
       "mou_status": "disetujui",
       "aktif": "ya",
@@ -177,9 +207,9 @@
       "id_mitra": "M0002",
       "id_pengguna": "U0007",
       "nama_usaha": "Laundry Segar Wangi",
-      "alamat": "Jl. Bendungan Hilir No. 45, Jakarta Pusat",
-      "lat": -6.2122,
-      "lng": 106.8115,
+      "alamat": "Jl. Wonokusumo No. 45, Kec. Semampir, Surabaya Utara",
+      "lat": -7.2275,
+      "lng": 112.7525,
       "jam_buka": "00:00",
       "jam_tutup": "23:59",
       "kapasitas_harian_kg": 90,
@@ -254,11 +284,11 @@
       "nama": "Budi Kurir",
       "telepon": "081200000003",
       "kendaraan": "Motor Honda Beat",
-      "plat": "B 4321 XYZ",
+      "plat": "L 4321 SB",
       "status_verifikasi": "terverifikasi",
       "status_online": "online",
-      "lat_terakhir": -6.1975,
-      "lng_terakhir": 106.8211,
+      "lat_terakhir": -7.2342,
+      "lng_terakhir": 112.7491,
       "saldo": 48000
     },
     {
@@ -267,11 +297,11 @@
       "nama": "Andi Kurir",
       "telepon": "081200000006",
       "kendaraan": "Motor Yamaha NMAX",
-      "plat": "B 6789 ABC",
+      "plat": "L 6789 SU",
       "status_verifikasi": "terverifikasi",
       "status_online": "online",
-      "lat_terakhir": -6.205,
-      "lng_terakhir": 106.815,
+      "lat_terakhir": -7.2295,
+      "lng_terakhir": 112.751,
       "saldo": 24000
     }
   ],
@@ -282,10 +312,10 @@
       "id_pelanggan": "U0005",
       "nama_pelanggan": "Bu Sari",
       "telepon": "081200000005",
-      "alamat_teks": "Jl. Thamrin Residence Tower B No. 12, Jakarta Pusat",
-      "patokan": "Titip di lobi resepsionis Tower B",
-      "lat": -6.1952,
-      "lng": 106.8204,
+      "alamat_teks": "Jl. Pegirian No. 12, Kec. Semampir, Surabaya Utara",
+      "patokan": "Sebelah toko bangunan Pegirian",
+      "lat": -7.2335,
+      "lng": 112.7498,
       "layanan": "L0002",
       "ukuran_perkiraan": "sedang",
       "berat_perkiraan_kg": 5,
@@ -316,10 +346,10 @@
       "id_pelanggan": "U0005",
       "nama_pelanggan": "Bu Sari",
       "telepon": "081200000005",
-      "alamat_teks": "Jl. Sabang No. 27, Menteng, Jakarta Pusat",
-      "patokan": "Pagar hitam sebelah toko kue",
-      "lat": -6.1865,
-      "lng": 106.8245,
+      "alamat_teks": "Jl. Sultan Iskandar Muda No. 27, Ujung, Kec. Semampir, Surabaya Utara",
+      "patokan": "Pagar hitam sebelah warung",
+      "lat": -7.2268,
+      "lng": 112.7465,
       "layanan": "L0001",
       "ukuran_perkiraan": "kecil",
       "berat_perkiraan_kg": 3,
@@ -350,10 +380,10 @@
       "id_pelanggan": "U0005",
       "nama_pelanggan": "Bu Sari",
       "telepon": "081200000005",
-      "alamat_teks": "Jl. Thamrin Residence Tower B No. 12, Jakarta Pusat",
-      "patokan": "Lobi Tower B",
-      "lat": -6.1952,
-      "lng": 106.8204,
+      "alamat_teks": "Jl. Pegirian No. 12, Kec. Semampir, Surabaya Utara",
+      "patokan": "Depan gapura RT 03",
+      "lat": -7.2335,
+      "lng": 112.7498,
       "layanan": "L0001",
       "ukuran_perkiraan": "sedang",
       "berat_perkiraan_kg": 5,
@@ -377,6 +407,114 @@
       "kode_serah": "1902",
       "rating": 5,
       "komentar": "Cepat, bersih, dan wangi!"
+    },
+    {
+      "id_pesanan": "P0004",
+      "waktu_dibuat": "2026-11-14 10:58:19",
+      "id_pelanggan": "U0005",
+      "nama_pelanggan": "Bu Sari",
+      "telepon": "081200000005",
+      "alamat_teks": "Jl. Pegirian No. 12, Kec. Semampir, Surabaya Utara",
+      "patokan": "Depan gapura RT 03",
+      "lat": -7.2335,
+      "lng": 112.7498,
+      "layanan": "L0003",
+      "ukuran_perkiraan": "kecil",
+      "berat_perkiraan_kg": 3,
+      "berat_jemput_kg": 3.5,
+      "berat_mitra_kg": 3.5,
+      "selisih_persen": 0,
+      "jumlah_potong": "",
+      "catatan": "Butuh cepat",
+      "foto_pelanggan_url": "",
+      "jendela_jemput": "1 hari lalu",
+      "estimasi_kembali": "",
+      "id_mitra": "M0002",
+      "id_driver": "D0002",
+      "status": "Selesai",
+      "harga_perkiraan": 52500,
+      "biaya_antar": 5000,
+      "diskon": 0,
+      "total_final": 57500,
+      "metode_bayar": "qris",
+      "status_bayar": "lunas",
+      "referensi_bayar": "QRIS-NYUCI-88412",
+      "waktu_lunas": "2026-11-14 11:43:19",
+      "kode_serah": "6120",
+      "rating": 5,
+      "komentar": "Ekspres tepat waktu."
+    },
+    {
+      "id_pesanan": "P0005",
+      "waktu_dibuat": "2026-11-13 10:58:19",
+      "id_pelanggan": "U0005",
+      "nama_pelanggan": "Bu Sari",
+      "telepon": "081200000005",
+      "alamat_teks": "Jl. Sultan Iskandar Muda No. 27, Ujung, Kec. Semampir, Surabaya Utara",
+      "patokan": "Pagar hitam",
+      "lat": -7.2268,
+      "lng": 112.7465,
+      "layanan": "L0004",
+      "ukuran_perkiraan": "",
+      "berat_perkiraan_kg": "",
+      "berat_jemput_kg": 4,
+      "berat_mitra_kg": 4,
+      "selisih_persen": 0,
+      "jumlah_potong": 3,
+      "catatan": "Bedcover king size",
+      "foto_pelanggan_url": "",
+      "jendela_jemput": "2 hari lalu",
+      "estimasi_kembali": "",
+      "id_mitra": "M0001",
+      "id_driver": "D0001",
+      "status": "Selesai",
+      "harga_perkiraan": 45000,
+      "biaya_antar": 5000,
+      "diskon": 0,
+      "total_final": 50000,
+      "metode_bayar": "ewallet",
+      "status_bayar": "lunas",
+      "referensi_bayar": "GOPAY-99301",
+      "waktu_lunas": "2026-11-13 11:28:19",
+      "kode_serah": "3319",
+      "rating": 4,
+      "komentar": ""
+    },
+    {
+      "id_pesanan": "P0006",
+      "waktu_dibuat": "2026-11-11 10:58:19",
+      "id_pelanggan": "U0005",
+      "nama_pelanggan": "Bu Sari",
+      "telepon": "081200000005",
+      "alamat_teks": "Jl. Sidotopo Wetan No. 19, Kec. Semampir, Surabaya Utara",
+      "patokan": "Dekat masjid Sidotopo",
+      "lat": -7.2312,
+      "lng": 112.7538,
+      "layanan": "L0002",
+      "ukuran_perkiraan": "besar",
+      "berat_perkiraan_kg": 8,
+      "berat_jemput_kg": 8.2,
+      "berat_mitra_kg": 8.2,
+      "selisih_persen": 0,
+      "jumlah_potong": "",
+      "catatan": "",
+      "foto_pelanggan_url": "",
+      "jendela_jemput": "4 hari lalu",
+      "estimasi_kembali": "",
+      "id_mitra": "M0002",
+      "id_driver": "D0002",
+      "status": "Selesai",
+      "harga_perkiraan": 82000,
+      "biaya_antar": 5000,
+      "diskon": 0,
+      "total_final": 87000,
+      "metode_bayar": "va",
+      "status_bayar": "lunas",
+      "referensi_bayar": "VA-BCA-44210",
+      "waktu_lunas": "2026-11-11 11:58:19",
+      "kode_serah": "8820",
+      "rating": 5,
+      "komentar": ""
     }
   ],
   "Tugas": [
@@ -390,6 +528,50 @@
       "dibuat": "2026-11-15 09:52:32",
       "diterima": "",
       "selesai": ""
+    },
+    {
+      "id_tugas": "T0002",
+      "id_pesanan": "P0003",
+      "jenis": "antar_ke_pelanggan",
+      "id_driver": "D0001",
+      "status": "selesai",
+      "upah": 6000,
+      "dibuat": "2026-11-15 08:58:19",
+      "diterima": "2026-11-15 09:28:19",
+      "selesai": "2026-11-15 09:58:19"
+    },
+    {
+      "id_tugas": "T0003",
+      "id_pesanan": "P0004",
+      "jenis": "antar_ke_pelanggan",
+      "id_driver": "D0002",
+      "status": "selesai",
+      "upah": 6000,
+      "dibuat": "2026-11-14 10:58:19",
+      "diterima": "2026-11-14 11:13:19",
+      "selesai": "2026-11-14 12:28:19"
+    },
+    {
+      "id_tugas": "T0004",
+      "id_pesanan": "P0005",
+      "jenis": "antar_ke_pelanggan",
+      "id_driver": "D0001",
+      "status": "selesai",
+      "upah": 6000,
+      "dibuat": "2026-11-13 10:58:19",
+      "diterima": "2026-11-13 11:18:19",
+      "selesai": "2026-11-13 12:58:19"
+    },
+    {
+      "id_tugas": "T0005",
+      "id_pesanan": "P0006",
+      "jenis": "antar_ke_pelanggan",
+      "id_driver": "D0002",
+      "status": "selesai",
+      "upah": 6000,
+      "dibuat": "2026-11-11 10:58:19",
+      "diterima": "2026-11-11 11:18:19",
+      "selesai": "2026-11-11 13:18:19"
     }
   ],
   "BuktiFoto": [],
@@ -417,6 +599,36 @@
       "jumlah": 45000,
       "status": "tunai_di_driver",
       "waktu": "2026-11-15 09:02:32"
+    },
+    {
+      "id_bayar": "Y0002",
+      "id_pesanan": "P0004",
+      "metode": "qris",
+      "kanal": "QRIS",
+      "jumlah": 57500,
+      "status": "lunas",
+      "referensi": "QRIS-NYUCI-88412",
+      "waktu": "2026-11-14 11:43:19"
+    },
+    {
+      "id_bayar": "Y0003",
+      "id_pesanan": "P0005",
+      "metode": "ewallet",
+      "kanal": "GoPay",
+      "jumlah": 50000,
+      "status": "lunas",
+      "referensi": "GOPAY-99301",
+      "waktu": "2026-11-13 11:28:19"
+    },
+    {
+      "id_bayar": "Y0004",
+      "id_pesanan": "P0006",
+      "metode": "va",
+      "kanal": "BCA Virtual Account",
+      "jumlah": 87000,
+      "status": "lunas",
+      "referensi": "VA-BCA-44210",
+      "waktu": "2026-11-11 11:58:19"
     }
   ],
   "Promo": [],
@@ -429,6 +641,42 @@
       "id_baris": "INIT",
       "nilai_sebelum": "",
       "nilai_sesudah": "Data awal dimuat"
+    },
+    {
+      "waktu": "2026-11-15 10:58:45",
+      "pengguna": "U0005",
+      "aksi": "buat",
+      "tabel": "Pesanan",
+      "id_baris": "P0007",
+      "nilai_sebelum": "",
+      "nilai_sesudah": "Dipesan"
+    },
+    {
+      "waktu": "2026-11-15 10:58:45",
+      "pengguna": "U0005",
+      "aksi": "tagihan_digital",
+      "tabel": "Pembayaran",
+      "id_baris": "Y0005",
+      "nilai_sebelum": "",
+      "nilai_sesudah": "qris:29000"
+    },
+    {
+      "waktu": "2026-11-15 10:58:45",
+      "pengguna": "U0005",
+      "aksi": "lunas_digital",
+      "tabel": "Pesanan",
+      "id_baris": "P0007",
+      "nilai_sebelum": "menunggu",
+      "nilai_sesudah": "PAY-P0007-9C2CFB"
+    },
+    {
+      "waktu": "2026-11-15 10:58:45",
+      "pengguna": "U0005",
+      "aksi": "status",
+      "tabel": "Pesanan",
+      "id_baris": "P0007",
+      "nilai_sebelum": "Dipesan",
+      "nilai_sesudah": "Dibatalkan"
     }
   ],
   "Sesi": {
@@ -440,6 +688,69 @@
         "telepon": "081200000005"
       },
       "exp": 1794733360445
+    },
+    "6913e482-2f5f-4d3f-9b89-b34617161fc7": {
+      "user": {
+        "id": "U0001",
+        "nama": "Pengelola Utama",
+        "peran": "superadmin",
+        "telepon": "081200000001"
+      },
+      "exp": 1794736706649
+    },
+    "051527fd-eae0-4105-a54d-68652e2187bf": {
+      "user": {
+        "id": "U0002",
+        "nama": "Admin Operasional",
+        "peran": "admin",
+        "telepon": "081200000002"
+      },
+      "exp": 1794736706671
+    },
+    "2b9c7aed-7d77-43d0-b6ee-3b61d41f85f2": {
+      "user": {
+        "id": "U0005",
+        "nama": "Bu Sari",
+        "peran": "pelanggan",
+        "telepon": "081200000005"
+      },
+      "exp": 1794736706690
+    },
+    "88e2e96c-f8af-41a1-93b6-4ee01f069249": {
+      "user": {
+        "id": "U0001",
+        "nama": "Pengelola Utama",
+        "peran": "superadmin",
+        "telepon": "081200000001"
+      },
+      "exp": 1794736725834
+    },
+    "f648040d-384d-4c6a-8896-422935f9fd70": {
+      "user": {
+        "id": "U0002",
+        "nama": "Admin Operasional",
+        "peran": "admin",
+        "telepon": "081200000002"
+      },
+      "exp": 1794736725847
+    },
+    "f6075e30-b802-43fa-941f-5aa1ed585e5d": {
+      "user": {
+        "id": "U0005",
+        "nama": "Bu Sari",
+        "peran": "pelanggan",
+        "telepon": "081200000005"
+      },
+      "exp": 1794736725854
+    },
+    "1dbbead0-3eac-4dcf-aa69-43028cb37ac7": {
+      "user": {
+        "id": "U0001",
+        "nama": "Pengelola Utama",
+        "peran": "superadmin",
+        "telepon": "081200000001"
+      },
+      "exp": 1794737892662
     }
   },
   "FotoStore": {}

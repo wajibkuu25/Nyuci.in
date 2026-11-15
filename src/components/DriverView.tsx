@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, MapPin, Navigation, Phone, Power, Truck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CreditCard, MapPin, Navigation, Phone, Power, Truck } from 'lucide-react';
 import { formatRp, petaRouteUrl } from '../lib/api';
 import type { Driver, Pesanan, TugasTersedia } from '../types';
 import { BottomSheetModal, HintBox, PhotoCaptureField, StatusLabel } from './UiPrimitives';
@@ -116,12 +116,16 @@ export const DriverView: React.FC<DriverViewProps> = ({
         await onApi('ambil_selesai', { id_pesanan: modal.id, foto_base64: foto1 });
         onToast('Cucian bersih diambil, silakan antar ke pelanggan');
       } else if (modal.type === 'antar') {
-        const res = await onApi<{ total_final: number }>('antar_selesai', {
+        const res = await onApi<{ total_final: number; status_bayar?: string }>('antar_selesai', {
           id_pesanan: modal.id,
           kode_serah: kodeSerah,
           foto_base64: foto1,
         });
-        onToast(`Pengantaran selesai. Total tagihan ${formatRp(res.total_final)}`);
+        onToast(
+          res.status_bayar === 'lunas'
+            ? `Pengantaran selesai. Tagihan ${formatRp(res.total_final)} sudah lunas digital.`
+            : `Pengantaran selesai. Total tagihan tunai ${formatRp(res.total_final)}`,
+        );
       } else if (modal.type === 'kendala') {
         await onApi('lapor_kendala', {
           id_pesanan: modal.id,
@@ -214,20 +218,29 @@ export const DriverView: React.FC<DriverViewProps> = ({
           hint: 'Foto cucian bersih sebelum berangkat mengantar ke pelanggan.',
           mapLink: toMitra,
         };
-      case 'Diantar':
+      case 'Diantar': {
+        const isPaid = p.status_bayar === 'lunas';
+        const isDigital = p.metode_bayar && p.metode_bayar !== 'tunai';
         return {
           btnLabel: '5. Selesaikan Pengantaran ke Pelanggan',
           onAction: () => {
             resetForm();
             setModal({ type: 'antar', id: p.id_pesanan });
           },
-          hint: 'Minta kode 4 digit dari pelanggan, foto serah-terima, dan terima pembayaran tunai bila ada.',
+          hint: isPaid
+            ? 'Pesanan sudah dibayar lunas secara digital. Minta kode 4 digit dan foto serah-terima saja.'
+            : isDigital
+              ? 'Pelanggan memilih pembayaran digital (menunggu pelunasan). Minta kode 4 digit dan foto serah-terima.'
+              : 'Minta kode 4 digit dari pelanggan, foto serah-terima, dan terima pembayaran tunai.',
           mapLink: toPel,
         };
+      }
       default:
         return { info: 'Ada kendala. Tunggu arahan dari admin.' };
     }
   };
+
+  const antarOrder = modal?.type === 'antar' ? saya.find((x) => x.id_pesanan === modal.id) : null;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-5">
@@ -322,6 +335,36 @@ export const DriverView: React.FC<DriverViewProps> = ({
                     <div>
                       <p className="text-sm text-[#17252a]">{p.alamat_teks}</p>
                       {p.patokan && <p className="text-xs text-[#5c6f76]">Patokan: {p.patokan}</p>}
+                      <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold">
+                        {p.status_bayar === 'lunas' ? (
+                          <span className="inline-flex items-center gap-1 text-[#1a8f4a]">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>
+                              Lunas ({String(p.metode_bayar || 'digital').toUpperCase()}) — Jangan tagih tunai
+                            </span>
+                          </span>
+                        ) : p.metode_bayar && p.metode_bayar !== 'tunai' ? (
+                          <span className="inline-flex items-center gap-1 text-[#b27700]">
+                            <CreditCard className="h-3.5 w-3.5" />
+                            <span>
+                              Digital ({p.metode_bayar.toUpperCase()}) · Menunggu pembayaran pelanggan
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[#0b6e8a]">
+                            <CreditCard className="h-3.5 w-3.5" />
+                            <span>
+                              Tagih Tunai saat antar:{' '}
+                              <span className="font-mono-num">
+                                {formatRp(
+                                  Number(p.total_final || 0) ||
+                                    Number(p.harga_perkiraan || 0) + Number(p.biaya_antar || 0),
+                                )}
+                              </span>
+                            </span>
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
@@ -447,6 +490,34 @@ export const DriverView: React.FC<DriverViewProps> = ({
         onClose={() => setModal(null)}
       >
         <form onSubmit={handleModalSubmit} className="space-y-4">
+          {modal?.type === 'antar' && antarOrder && (
+            <div
+              className={`rounded-xl p-3 text-sm font-semibold ${
+                antarOrder.status_bayar === 'lunas'
+                  ? 'bg-[#e4f5ea] text-[#1a8f4a]'
+                  : antarOrder.metode_bayar !== 'tunai'
+                    ? 'bg-[#fff3d6] text-[#b27700]'
+                    : 'bg-[#e3f3f7] text-[#0a5568]'
+              }`}
+            >
+              {antarOrder.status_bayar === 'lunas' ? (
+                <>Pembayaran sudah LUNAS secara digital. Jangan menagih uang tunai ke pelanggan.</>
+              ) : antarOrder.metode_bayar !== 'tunai' ? (
+                <>Pelanggan memilih bayar digital ({antarOrder.metode_bayar.toUpperCase()}) dan belum lunas.</>
+              ) : (
+                <>
+                  Tagih tunai ke pelanggan:{' '}
+                  <span className="font-mono-num font-bold">
+                    {formatRp(
+                      Number(antarOrder.total_final || 0) ||
+                        Number(antarOrder.harga_perkiraan || 0) + Number(antarOrder.biaya_antar || 0),
+                    )}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+
           {(modal?.type === 'jemput' || modal?.type === 'antar') && (
             <div>
               <label className="mb-1.5 block text-sm font-semibold text-[#17252a]">

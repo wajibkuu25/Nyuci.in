@@ -1,0 +1,1 @@
+id_pesanan,waktu_dibuat,id_pelanggan,nama_pelanggan,telepon,alamat_teks,patokan,lat,lng,layanan,ukuran_perkiraan,berat_perkiraan_kg,jumlah_potong,catatan,foto_pelanggan_url,jendela_jemput,estimasi_kembali,id_mitra,id_driver,status,berat_jemput_kg,berat_mitra_kg,selisih_persen,harga_perkiraan,biaya_antar,diskon,total_final,metode_bayar,status_bayar,kode_serah,rating,komentar

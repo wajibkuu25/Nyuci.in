@@ -1,4 +1,20 @@
 export const DEFAULT_LOCAL_API = '/api/gas';
+export const USER_APPS_SCRIPT_DEPLOYMENT_ID =
+  'AKfycby2d91kMjuQfvK_c2Yfh4-604w-D518jaJgEeKFdvzLYBEXRxGD594UwqLf7YRcrmU9gg';
+
+export function deploymentIdToExecUrl(idOrUrl: string): string {
+  const trimmed = String(idOrUrl || '').trim();
+  if (!trimmed || trimmed === DEFAULT_LOCAL_API || trimmed.startsWith('/')) {
+    return DEFAULT_LOCAL_API;
+  }
+  if (/^AKfy[a-zA-Z0-9_-]{20,}$/.test(trimmed)) {
+    return `https://script.google.com/macros/s/${trimmed}/exec`;
+  }
+  if (/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/?$/.test(trimmed)) {
+    return `${trimmed.replace(/\/$/, '')}/exec`;
+  }
+  return trimmed;
+}
 
 export const STATUS_LABEL: Record<string, string> = {
   Dipesan: 'Pesanan diterima',
@@ -45,6 +61,45 @@ export function formatRp(n: unknown): string {
 export function toNum(v: unknown): number {
   const n = Number(String(v ?? '').replace(',', '.'));
   return Number.isNaN(n) ? 0 : n;
+}
+
+export const DEFAULT_WILAYAH_LAT = -7.2325;
+export const DEFAULT_WILAYAH_LNG = 112.7485;
+
+export const SURABAYA_UTARA_KECAMATAN = [
+  'Semampir',
+  'Pabean Cantikan',
+  'Krembangan',
+  'Kenjeran',
+  'Bulak',
+] as const;
+
+export const LUAR_WILAYAH_KECAMATAN = [
+  'Bubutan / Genteng / Surabaya Pusat',
+  'Wonokromo / Surabaya Selatan',
+  'Rungkut / Sukolilo / Surabaya Timur',
+  'Benowo / Tandes / Surabaya Barat',
+  'Sidoarjo / Gresik / Luar Kota',
+  'Lainnya di luar jangkauan',
+] as const;
+
+export function jarakKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const x =
+    Math.pow(Math.sin(dLat / 2), 2) +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.pow(Math.sin(dLng / 2), 2);
+  return 2 * 6371 * Math.asin(Math.sqrt(x));
+}
+
+export function isKecamatanAllowed(kecamatan: string, allowedList: string[]): boolean {
+  const target = String(kecamatan || '').trim().toLowerCase();
+  if (!target) return false;
+  return allowedList.some((k) => {
+    const clean = String(k || '').trim().toLowerCase();
+    return clean !== '' && (clean === target || target.includes(clean));
+  });
 }
 
 export function petaRouteUrl(lat: number, lng: number): string {
@@ -96,19 +151,35 @@ export async function callApi<T = unknown>(
   data: Record<string, unknown> = {},
   onSessionExpired?: () => void,
 ): Promise<T> {
-  const endpoint = apiUrl || DEFAULT_LOCAL_API;
+  const endpoint = deploymentIdToExecUrl(apiUrl || DEFAULT_LOCAL_API);
   const isLocal = endpoint.startsWith('/');
-  let json: { ok: boolean; data?: T; error?: string; kode?: string };
+  let rawText = '';
 
   try {
     const res = await fetch(endpoint, {
       method: 'POST',
+      redirect: 'follow',
       headers: isLocal ? { 'Content-Type': 'application/json' } : undefined,
       body: JSON.stringify({ aksi, data, token }),
     });
-    json = await res.json();
+    rawText = await res.text();
   } catch {
     throw new Error('Tidak bisa terhubung ke server. Periksa koneksi atau alamat server.');
+  }
+
+  let json: { ok: boolean; data?: T; error?: string; kode?: string };
+  try {
+    json = JSON.parse(rawText);
+  } catch {
+    if (rawText.includes('Script function not found')) {
+      throw new Error(
+        'Deployment Apps Script aktif, tetapi fungsi doPost/Code.gs belum dipasang atau versi deployment belum diperbarui.',
+      );
+    }
+    if (rawText.includes('accounts.google.com') || rawText.includes('ServiceLogin')) {
+      throw new Error('Akses Web App Apps Script belum disetel ke "Siapa saja" (Anyone).');
+    }
+    throw new Error('Respons server bukan JSON yang valid.');
   }
 
   if (!json.ok) {
